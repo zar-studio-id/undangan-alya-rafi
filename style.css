@@ -819,31 +819,31 @@ img {
 /* DUA KARTU KAPSUL ACARA */
 .events-section {
   background: linear-gradient(180deg, rgba(16, 38, 90, 0.86) 0%, rgba(107, 132, 168, 0.82) 100%);
-  padding: 44px 16px;
+  padding: 52px 12px;
 }
 
 .events-stack {
   display: flex;
   flex-direction: column;
-  gap: 34px;
+  gap: 48px;
 }
 
 .event-capsule {
   position: relative;
   margin: 0 auto;
   width: 100%;
-  max-width: 340px;
-  min-height: 440px;
+  max-width: 382px;
+  min-height: 550px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 58px 46px;
+  padding: 84px 58px;
   text-align: center;
 }
 
 .event-capsule-bg {
   position: absolute;
-  inset: 18px 20px;
+  inset: 34px 28px;
   border-radius: 999px;
   background: rgba(245, 244, 244, 0.94);
   box-shadow: var(--shadow-soft);
@@ -852,10 +852,10 @@ img {
 
 .event-capsule-frame {
   position: absolute;
-  inset: -6px -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 12px);
-  object-fit: contain;
+  inset: -16px -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 32px);
+  object-fit: fill;
   z-index: 2;
   pointer-events: none;
 }
