@@ -1457,7 +1457,7 @@ img {
 }
 
 /* =====================================
-   LIVE FIXES & SMOOTH CINEMATIC PARALLAX
+   CINEMATIC 3D PARALLAX MOTION SYSTEM
    ===================================== */
 
 /* 1. Hero: "The Wedding Of" pas di dalam bingkai garis ganda */
@@ -1472,29 +1472,36 @@ img {
   padding: 48px 34px;
 }
 
-/* 2. Kartu lebih solid agar garis ilustrasi belakang tidak menembus teks */
+/* 2. Kartu solid-elegan agar teks sangat terbaca di atas latar parallax */
 .card-rounded {
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 18px 42px rgba(16, 38, 90, 0.16);
 }
 
-/* 3. Transisi halus antar-section tanpa garis tipis / potongan mendadak */
+/* 3. Band semi-transparan agar lapisan pohon, bangunan & bunga tetap terlihat bergerak parallax! */
 .quote-band {
   margin-top: -2px;
   background: linear-gradient(
     180deg,
     rgba(107, 132, 168, 0) 0%,
-    rgba(107, 132, 168, 0.88) 70px,
-    rgba(107, 132, 168, 0.84) 100%
+    rgba(107, 132, 168, 0.42) 85px,
+    rgba(107, 132, 168, 0.48) 100%
   );
-  padding-top: 72px;
+  padding-top: 76px;
   padding-bottom: 58px;
 }
 
 .couple-section {
   margin-top: -2px;
   padding-top: 32px;
-  padding-bottom: 32px;
-  background: rgba(107, 132, 168, 0.84);
+  padding-bottom: 36px;
+  background: linear-gradient(
+    180deg,
+    rgba(107, 132, 168, 0.48) 0%,
+    rgba(107, 132, 168, 0.34) 100%
+  );
 }
 
 .countdown-section {
@@ -1527,6 +1534,7 @@ img {
   z-index: 1;
   opacity: 0.92;
   pointer-events: none;
+  will-change: transform;
 }
 
 .quote-floral-left {
@@ -1535,7 +1543,6 @@ img {
 
 .quote-floral-right {
   right: -12px;
-  transform: scaleX(-1);
 }
 
 /* 5. Kontras tinggi pada "Save The Date" */
@@ -1543,32 +1550,32 @@ img {
   background: linear-gradient(
     180deg,
     rgba(16, 38, 90, 0.14) 0%,
-    rgba(16, 38, 90, 0.42) 48%,
+    rgba(16, 38, 90, 0.44) 48%,
     rgba(16, 38, 90, 0.88) 100%
   );
 }
 
 .light-title {
   color: #FFFFFF;
-  text-shadow: 0 3px 18px rgba(16, 38, 90, 0.78), 0 1px 4px rgba(16, 38, 90, 0.9);
+  text-shadow: 0 3px 18px rgba(16, 38, 90, 0.82), 0 1px 4px rgba(16, 38, 90, 0.95);
 }
 
-/* 6. Transisi halus masuk ke bagian acara & ruang ekstra di bawah tombol Maps */
+/* 6. Bagian acara semi-transparan agar kedalaman latar tetap hidup */
 .events-section {
   margin-top: -2px;
   background: linear-gradient(
     180deg,
-    rgba(16, 38, 90, 0.9) 0%,
-    rgba(107, 132, 168, 0.88) 100%
+    rgba(16, 38, 90, 0.46) 0%,
+    rgba(107, 132, 168, 0.34) 100%
   );
-  padding: 56px 12px 64px;
+  padding: 58px 12px 68px;
 }
 
 .event-capsule {
   padding: 84px 58px 104px;
 }
 
-/* 7. Judul bagian di atas latar ramai (Love Story, Our Film, Our Moments) */
+/* 7. Judul bagian di atas latar ramai */
 .timeline-section,
 .video-section,
 .gallery-section {
@@ -1592,7 +1599,7 @@ img {
   color: #4d678f;
 }
 
-/* 9. Tombol musik sedikit lebih ramping agar tidak menutupi sudut form RSVP */
+/* 9. Tombol musik lebih ramping */
 .music-btn {
   right: max(14px, calc(50% - 215px + 14px));
   bottom: 16px;
@@ -1600,33 +1607,41 @@ img {
   height: 42px;
 }
 
-/* 10. GPU Acceleration bersih untuk Smooth Motion Parallax */
+/* 10. GPU 3D Layer Compositing (mulus 60fps tanpa konflik) */
+.scene-backdrop {
+  perspective: 1100px;
+}
+
 .layer-img,
 .side-floral,
-.bird,
-.reveal-up,
-.arch-photo-card img,
-.countdown-bg,
-.person-photo-wrap img,
-.event-capsule,
-.timeline-item,
-.gallery-item {
+.bird {
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
+}
+
+.c3d-card {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-origin: center center;
+}
+
+.c3d-photo {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scene-backdrop { perspective: none; }
   .layer-img,
   .side-floral,
   .bird,
-  .reveal-up,
-  .arch-photo-card img,
-  .countdown-bg,
-  .person-photo-wrap img,
-  .event-capsule,
-  .timeline-item,
-  .gallery-item {
+  .c3d-card,
+  .c3d-photo,
+  .quote-floral {
     will-change: auto;
+    transform: none !important;
   }
 }

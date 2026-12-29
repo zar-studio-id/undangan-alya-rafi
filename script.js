@@ -357,13 +357,13 @@
         {
           x: 540,
           y: -85,
-          opacity: 0.92,
+          opacity: 0.94,
           scale: 1,
           rotation: 3,
           duration: 8.5,
           ease: "none",
           repeat: -1,
-          repeatDelay: 2.2
+          repeatDelay: 2.0
         }
       );
     }
@@ -376,228 +376,212 @@
         {
           x: 530,
           y: -65,
-          opacity: 0.78,
+          opacity: 0.8,
           scale: 0.85,
           rotation: 4,
           duration: 10.2,
-          delay: 3.2,
+          delay: 3.0,
           ease: "none",
           repeat: -1,
-          repeatDelay: 2.8
+          repeatDelay: 2.6
         }
       );
     }
   }
 
   /* -------------------------------------
-     Smooth Cinematic Video-Motion Parallax Engine
-     (Elegan, tenang, & seragam seperti video referensi)
+     Unified 60fps LERP 3D Cinematic Parallax Engine
+     Satu loop requestAnimationFrame untuk SEMUA lapisan layer:
+     - Bebas konflik tween
+     - Realistis, lembut, & tidak kaku (damped inertia seperti kamera film)
+     - Terus aktif hidup saat scroll naik maupun turun
      ------------------------------------- */
   let scrollEngineStarted = false;
   function setupScrollAnimations() {
     if (scrollEngineStarted) return;
-    if (prefersReduced || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
-      return;
-    }
     scrollEngineStarted = true;
+    if (prefersReduced) return;
 
-    gsap.registerPlugin(ScrollTrigger);
-
-    // 1. Silky damped scroll parallax pada seluruh lapisan latar (seperti dolly kamera film)
-    const contentRoot = document.getElementById("invitationContent") || document.body;
     const layerSky = document.getElementById("layerSky");
     const layerTrees = document.getElementById("layerTrees");
     const layerBuilding = document.getElementById("layerBuilding");
     const layerFloralBottom = document.getElementById("layerFloralBottom");
     const sideLeft = document.getElementById("sideFloralLeft");
     const sideRight = document.getElementById("sideFloralRight");
+    const quoteFloralL = document.querySelector(".quote-floral-left");
+    const quoteFloralR = document.querySelector(".quote-floral-right");
 
-    const parallaxTL = gsap.timeline({
-      scrollTrigger: {
-        trigger: contentRoot,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 1.15
-      }
-    });
+    // Kumpulkan semua kartu untuk efek 3D floating cinematic
+    const cardSelectors = [
+      ".hero-panel",
+      ".arch-photo-card",
+      ".quote-card",
+      ".couple-card",
+      ".event-capsule",
+      ".compact-section .card-rounded",
+      ".timeline-item",
+      ".video-frame",
+      ".gallery-item",
+      ".closing-card"
+    ];
+    const cards = Array.from(document.querySelectorAll(cardSelectors.join(",")));
+    cards.forEach((el) => el.classList.add("c3d-card"));
 
-    if (layerSky) {
-      parallaxTL.to(layerSky, { yPercent: -5, scale: 1.05, ease: "none" }, 0);
-    }
-    if (layerTrees) {
-      parallaxTL.to(layerTrees, { yPercent: -12, scale: 1.09, ease: "none" }, 0);
-    }
-    if (layerBuilding) {
-      parallaxTL.to(layerBuilding, { yPercent: -18, scale: 1.13, ease: "none" }, 0);
-    }
-    if (layerFloralBottom) {
-      parallaxTL.to(layerFloralBottom, { yPercent: 8, scale: 1.08, ease: "none" }, 0);
-    }
+    // Kumpulkan foto untuk depth parallax internal (efek lensa kamera)
+    const photos = Array.from(
+      document.querySelectorAll(".arch-photo-card img, .countdown-bg, .person-photo-wrap img, .timeline-photo")
+    );
+    photos.forEach((el) => el.classList.add("c3d-photo"));
 
-    // 2. Ayunan lembut sepoi-sepoi pada bunga samping (1 tween per elemen)
-    if (sideLeft) {
-      gsap.to(sideLeft, {
-        rotation: 2,
-        duration: 3.6,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut",
-        transformOrigin: "left top"
-      });
-    }
-    if (sideRight) {
-      gsap.to(sideRight, {
-        scaleX: -1,
-        rotation: -2,
-        duration: 4.0,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut",
-        transformOrigin: "right top"
-      });
-    }
+    // State smooth LERP (target vs current)
+    let targetScroll = window.scrollY || 0;
+    let smoothScroll = targetScroll;
+    let targetPX = 0; // pointer/gyro horizontal (-1 .. 1)
+    let targetPY = 0; // pointer/gyro vertical (-1 .. 1)
+    let smoothPX = 0;
+    let smoothPY = 0;
+    const startTime = performance.now();
 
-    // 3. Interaktif parallax horizontal super halus (pointer / giroskop HP)
-    const quickSkyX = layerSky ? gsap.quickTo(layerSky, "x", { duration: 0.9, ease: "power2.out" }) : null;
-    const quickTreeX = layerTrees ? gsap.quickTo(layerTrees, "x", { duration: 0.8, ease: "power2.out" }) : null;
-    const quickBldX = layerBuilding ? gsap.quickTo(layerBuilding, "x", { duration: 0.7, ease: "power2.out" }) : null;
-    const quickFlwX = layerFloralBottom ? gsap.quickTo(layerFloralBottom, "x", { duration: 0.65, ease: "power2.out" }) : null;
-
-    const applyDriftX = (nx) => {
-      if (quickSkyX) quickSkyX(nx * -4);
-      if (quickTreeX) quickTreeX(nx * -8);
-      if (quickBldX) quickBldX(nx * -12);
-      if (quickFlwX) quickFlwX(nx * -16);
-    };
+    window.addEventListener("scroll", () => {
+      targetScroll = window.scrollY || 0;
+    }, { passive: true });
 
     window.addEventListener("pointermove", (e) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      applyDriftX(nx);
+      targetPX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetPY = (e.clientY / window.innerHeight) * 2 - 1;
     }, { passive: true });
 
     window.addEventListener("deviceorientation", (e) => {
-      if (typeof e.gamma !== "number") return;
-      const nx = Math.max(-1, Math.min(1, e.gamma / 28));
-      applyDriftX(nx);
+      if (typeof e.gamma === "number") {
+        targetPX = Math.max(-1, Math.min(1, e.gamma / 22));
+      }
+      if (typeof e.beta === "number") {
+        targetPY = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
+      }
     }, { passive: true });
 
-    // 4. Reveal halus & konsisten (tidak miring berlebihan / tidak lambat hilang)
-    gsap.utils.toArray(".reveal-up").forEach((el) => {
-      if (el.classList.contains("gallery-item")) return;
-
-      gsap.fromTo(
-        el,
-        { y: 28, scale: 0.97, opacity: 0 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.75,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 92%",
-            once: true
-          }
-        }
-      );
-    });
-
-    // 5. Bunga kutipan meluncur pelan dari kiri & kanan (tanpa menutupi teks)
-    const quoteCard = document.querySelector(".quote-card-wrap");
-    if (quoteCard) {
-      gsap.fromTo(
-        ".quote-floral-left",
-        { x: -34, opacity: 0 },
-        {
-          x: 0, opacity: 0.92, duration: 0.9, ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: quoteCard, start: "top 90%", once: true }
-        }
-      );
-      gsap.fromTo(
-        ".quote-floral-right",
-        { x: 34, scaleX: -1, opacity: 0 },
-        {
-          x: 0, scaleX: -1, opacity: 0.92, duration: 0.9, ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: quoteCard, start: "top 90%", once: true }
-        }
-      );
+    function clamp(v, min, max) {
+      return v < min ? min : v > max ? max : v;
     }
 
-    // 6. Stagger profil mempelai
-    const coupleSection = document.getElementById("coupleSection");
-    if (coupleSection) {
-      gsap.fromTo(
-        coupleSection.querySelectorAll(".stagger-item"),
-        { y: 26, scale: 0.97, opacity: 0 },
-        {
-          y: 0, scale: 1, opacity: 1,
-          duration: 0.8, stagger: 0.16, ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: coupleSection, start: "top 84%", once: true }
-        }
-      );
-    }
+    function tick(now) {
+      const t = (now - startTime) * 0.001; // detik
 
-    // 7. Continuous silky photo parallax (foto kubah, profil, hitung mundur)
-    gsap.utils.toArray(".arch-photo-card img, .zoom-soft").forEach((img) => {
-      gsap.fromTo(
-        img,
-        { scale: 1.1, yPercent: -3 },
-        {
-          scale: 1, yPercent: 3, ease: "none",
-          scrollTrigger: {
-            trigger: img,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.0
+      // Damped inertia (realistis & silky smooth, tidak kaku)
+      smoothScroll += (targetScroll - smoothScroll) * 0.085;
+      smoothPX += (targetPX - smoothPX) * 0.07;
+      smoothPY += (targetPY - smoothPY) * 0.07;
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = clamp(smoothScroll / maxScroll, 0, 1);
+      const vh = window.innerHeight || 800;
+
+      // Ambient breathing & wind sway
+      const sway1 = Math.sin(t * 1.15);
+      const sway2 = Math.cos(t * 0.92);
+      const breath = Math.sin(t * 0.55) * 0.015;
+
+      // 1. MULTI-DEPTH BACKGROUND PARALLAX (terlihat jelas di balik band semi-transparan!)
+      if (layerSky) {
+        const y = -p * 70 + smoothPY * -8;
+        const x = smoothPX * -8;
+        const sc = 1.08 + p * 0.08 + breath * 0.5;
+        layerSky.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      }
+
+      if (layerTrees) {
+        const y = -p * 145 + smoothPY * -14;
+        const x = smoothPX * -18 + sway2 * 4;
+        const sc = 1.1 + p * 0.14 + breath;
+        const ry = smoothPX * 2.5;
+        layerTrees.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)}) rotateY(${ry.toFixed(2)}deg)`;
+      }
+
+      if (layerBuilding) {
+        const y = -p * 210 + smoothPY * -20;
+        const x = smoothPX * -26;
+        const sc = 1.08 + p * 0.18 + breath * 0.8;
+        const rx = smoothPY * -2.2 + p * 3;
+        layerBuilding.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)}) rotateX(${rx.toFixed(2)}deg)`;
+      }
+
+      if (layerFloralBottom) {
+        const y = p * 95 + smoothPY * 18 + sway1 * 5;
+        const x = smoothPX * -34 + sway2 * 5;
+        const sc = 1.12 + p * 0.12;
+        const rz = sway1 * 1.1;
+        layerFloralBottom.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)}) rotateZ(${rz.toFixed(2)}deg)`;
+      }
+
+      if (sideLeft) {
+        const y = Math.sin(p * Math.PI * 2) * 18 + sway1 * 6;
+        const x = smoothPX * -20;
+        const rz = sway1 * 2.6 + p * -4;
+        const ry = smoothPX * 8;
+        sideLeft.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }
+
+      if (sideRight) {
+        const y = Math.cos(p * Math.PI * 2) * 18 + sway2 * 6;
+        const x = smoothPX * -20;
+        const rz = sway2 * -2.6 + p * 4;
+        const ry = smoothPX * 8;
+        sideRight.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scaleX(-1) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }
+
+      // 2. CONTINUOUS 3D FLOATING MOTION PADA SETIAP KARTU SAAT SCROLL
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i];
+        const rect = el.getBoundingClientRect();
+        // Abaikan yang jauh di luar layar agar tetap 60fps ringan
+        if (rect.bottom < -160 || rect.top > vh + 160) continue;
+
+        const center = rect.top + rect.height * 0.5;
+        // Normalisasi posisi kartu terhadap tengah layar (-1 atas .. 0 tengah .. +1 bawah)
+        const dist = clamp((center - vh * 0.5) / (vh * 0.72), -1.25, 1.25);
+        const absD = Math.abs(dist);
+
+        // Gerakan 3D sinematik lembut: naik halus, condong 3D halus, membesar pas di tengah layar
+        const ty = dist * 26;
+        const rx = -dist * 7.5;
+        const ry = smoothPX * 3.8 + (i % 2 === 0 ? dist * -2.2 : dist * 2.2);
+        const sc = 1 - Math.min(absD, 1) * 0.055;
+
+        el.style.transform = `perspective(1050px) translate3d(0, ${ty.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      }
+
+      // 3. BUNGA KUTIPAN — parallax kiri & kanan lembut
+      if (quoteFloralL || quoteFloralR) {
+        const qWrap = document.querySelector(".quote-card-wrap");
+        if (qWrap) {
+          const r = qWrap.getBoundingClientRect();
+          const dist = clamp((r.top + r.height * 0.5 - vh * 0.5) / (vh * 0.8), -1, 1);
+          const tx = Math.abs(dist) * 18;
+          const rz = sway1 * 2.5;
+          if (quoteFloralL) {
+            quoteFloralL.style.transform = `translate3d(${(-tx).toFixed(2)}px, ${(dist * 14).toFixed(2)}px, 0) rotateZ(${rz.toFixed(2)}deg)`;
+          }
+          if (quoteFloralR) {
+            quoteFloralR.style.transform = `translate3d(${tx.toFixed(2)}px, ${(dist * 14).toFixed(2)}px, 0) scaleX(-1) rotateZ(${(-rz).toFixed(2)}deg)`;
           }
         }
-      );
-    });
+      }
 
-    const cdBg = document.querySelector(".countdown-bg");
-    const cdSec = document.getElementById("countdownSection");
-    if (cdBg && cdSec) {
-      gsap.fromTo(
-        cdBg,
-        { scale: 1.12, yPercent: -4 },
-        {
-          scale: 1.02, yPercent: 4, ease: "none",
-          scrollTrigger: {
-            trigger: cdSec,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.0
-          }
-        }
-      );
+      // 4. FOTO INTERNAL DEPTH PARALLAX (Ken Burns mengikuti scroll)
+      for (let i = 0; i < photos.length; i++) {
+        const img = photos[i];
+        const r = img.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) continue;
+        const dist = clamp((r.top + r.height * 0.5 - vh * 0.5) / vh, -1, 1);
+        const py = dist * -22;
+        const sc = 1.12 - Math.abs(dist) * 0.04;
+        img.style.transform = `translate3d(0, ${py.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      }
+
+      requestAnimationFrame(tick);
     }
 
-    // 8. Galeri 2 kolom — muncul cepat, rapat, & seragam
-    const galleryGrid = document.getElementById("galleryGrid");
-    if (galleryGrid) {
-      const items = galleryGrid.querySelectorAll(".gallery-item");
-      gsap.fromTo(
-        items,
-        { y: 22, scale: 0.96, opacity: 0 },
-        {
-          y: 0, scale: 1, opacity: 1,
-          duration: 0.65, stagger: 0.08, ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: galleryGrid,
-            start: "top 90%",
-            once: true
-          }
-        }
-      );
-    }
-
-    ScrollTrigger.refresh();
+    requestAnimationFrame(tick);
   }
 
   /* -------------------------------------
