@@ -1099,6 +1099,257 @@ img {
   transform: scale(1.04);
 }
 
+/* AMPLOP DIGITAL */
+.btn-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: transparent;
+  border: 1.5px solid var(--navy);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-pill-outline:hover,
+.btn-pill-outline:focus-visible {
+  background: var(--navy);
+  color: var(--ivory);
+}
+
+.gift-panel {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gift-panel[hidden] {
+  display: none;
+}
+
+.gift-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gift-card,
+.gift-address-card {
+  background: var(--white);
+  border: 1px solid rgba(107, 132, 168, 0.35);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.gift-bank {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dusty);
+}
+
+.gift-number {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--navy);
+}
+
+.gift-holder {
+  font-size: 0.94rem;
+  color: #364564;
+  margin-bottom: 6px;
+}
+
+.gift-addr-text {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #364564;
+  margin: 2px 0 8px;
+}
+
+.btn-copy {
+  padding: 7px 16px;
+  font-size: 0.85rem;
+}
+
+.btn-copy.is-copied {
+  background: #2f6f5e;
+  color: var(--white);
+}
+
+/* RSVP & UCAPAN */
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  margin-top: 6px;
+}
+
+.rsvp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rsvp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.rsvp-field input,
+.rsvp-field select,
+.rsvp-field textarea {
+  width: 100%;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: var(--navy);
+  background: var(--white);
+  border: 1.2px solid rgba(107, 132, 168, 0.55);
+  border-radius: 10px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rsvp-field input:focus,
+.rsvp-field select:focus,
+.rsvp-field textarea:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(16, 38, 90, 0.1);
+}
+
+.rsvp-field textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+
+.rsvp-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.rsvp-wa {
+  width: 100%;
+}
+
+.rsvp-wa[hidden] {
+  display: none;
+}
+
+.rsvp-feedback {
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2f6f5e;
+  min-height: 1.2em;
+}
+
+.rsvp-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rsvp-stat-box {
+  background: rgba(169, 203, 203, 0.22);
+  border: 1px solid rgba(107, 132, 168, 0.28);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rsvp-stat-box strong {
+  font-size: 1.35rem;
+  color: var(--navy);
+  line-height: 1.1;
+}
+
+.rsvp-stat-box span {
+  font-size: 0.82rem;
+  color: var(--dusty);
+  font-weight: 600;
+}
+
+.wishes-list {
+  margin-top: 16px;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  padding-right: 4px;
+}
+
+.wish-item {
+  background: var(--white);
+  border: 1px solid rgba(16, 38, 90, 0.1);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.wish-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.wish-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--navy);
+}
+
+.wish-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.wish-badge.is-hadir {
+  background: rgba(169, 203, 203, 0.45);
+  color: var(--navy);
+}
+
+.wish-badge.is-tidak {
+  background: rgba(227, 185, 194, 0.45);
+  color: var(--navy);
+}
+
+.wish-message {
+  font-size: 0.93rem;
+  line-height: 1.48;
+  color: #364564;
+}
+
 /* PENUTUP */
 .closing-section {
   padding-top: 16px;

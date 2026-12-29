@@ -606,12 +606,261 @@
   }
 
   /* -------------------------------------
+     Helper: Salin Teks ke Clipboard
+     ------------------------------------- */
+  function copyText(text, btn, defaultLabel) {
+    const markCopied = () => {
+      btn.textContent = "Tersalin!";
+      btn.classList.add("is-copied");
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+        btn.classList.remove("is-copied");
+      }, 1800);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      onDone();
+    } catch (_) {
+      // Abaikan jika browser membatasi clipboard
+    }
+    ta.remove();
+  }
+
+  /* -------------------------------------
+     Amplop Digital
+     ------------------------------------- */
+  function setupGift() {
+    const toggleBtn = document.getElementById("btnToggleGift");
+    const panel = document.getElementById("giftPanel");
+    const accountsEl = document.getElementById("giftAccounts");
+    const addrEl = document.getElementById("giftAddressCard");
+    if (!toggleBtn || !panel || !accountsEl) return;
+
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = panel.hasAttribute("hidden");
+      if (isHidden) {
+        panel.removeAttribute("hidden");
+        toggleBtn.setAttribute("aria-expanded", "true");
+      } else {
+        panel.setAttribute("hidden", "");
+        toggleBtn.setAttribute("aria-expanded", "false");
+      }
+      if (typeof window.ScrollTrigger !== "undefined") {
+        window.ScrollTrigger.refresh();
+      }
+    });
+
+    accountsEl.innerHTML = "";
+    (cfg.gift?.accounts || []).forEach((acc) => {
+      const card = document.createElement("div");
+      card.className = "gift-card";
+
+      const bank = document.createElement("p");
+      bank.className = "gift-bank";
+      bank.textContent = acc.bank || "";
+
+      const num = document.createElement("p");
+      num.className = "gift-number";
+      num.textContent = acc.number || "";
+
+      const holder = document.createElement("p");
+      holder.className = "gift-holder";
+      holder.textContent = `a.n. ${acc.holder || ""}`;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-pill-navy btn-copy";
+      btn.textContent = "Salin Nomor";
+      btn.addEventListener("click", () => copyText(acc.number || "", btn, "Salin Nomor"));
+
+      card.append(bank, num, holder, btn);
+      accountsEl.appendChild(card);
+    });
+
+    if (addrEl && cfg.gift?.physicalAddress) {
+      const p = cfg.gift.physicalAddress;
+      addrEl.innerHTML = "";
+
+      const label = document.createElement("p");
+      label.className = "gift-bank";
+      label.textContent = p.label || "Kirim Kado Fisik";
+
+      const recipient = document.createElement("p");
+      recipient.className = "gift-holder";
+      recipient.style.fontWeight = "700";
+      recipient.style.marginBottom = "0";
+      recipient.textContent = p.recipient || "";
+
+      const address = document.createElement("p");
+      address.className = "gift-addr-text";
+      address.textContent = p.phone ? `${p.address} (${p.phone})` : (p.address || "");
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-pill-navy btn-copy";
+      btn.textContent = "Salin Alamat";
+      const copyPayload = p.phone
+        ? `${p.recipient} — ${p.address} (${p.phone})`
+        : `${p.recipient} — ${p.address}`;
+      btn.addEventListener("click", () => copyText(copyPayload, btn, "Salin Alamat"));
+
+      addrEl.append(label, recipient, address, btn);
+    } else if (addrEl) {
+      addrEl.style.display = "none";
+    }
+  }
+
+  /* -------------------------------------
+     RSVP & Ucapan (tersimpan di localStorage)
+     ------------------------------------- */
+  function setupRSVP() {
+    const form = document.getElementById("rsvpForm");
+    const nameInput = document.getElementById("rsvpName");
+    const statusInput = document.getElementById("rsvpStatus");
+    const guestsInput = document.getElementById("rsvpGuests");
+    const guestsWrap = document.getElementById("rsvpGuestsWrap");
+    const msgInput = document.getElementById("rsvpMessage");
+    const feedback = document.getElementById("rsvpFeedback");
+    const waLink = document.getElementById("rsvpWaLink");
+    const statHadir = document.getElementById("statHadir");
+    const statTidak = document.getElementById("statTidak");
+    const wishesList = document.getElementById("wishesList");
+    if (!form || !wishesList) return;
+
+    const STORAGE_KEY = "undangan_rsvp_wishes_v1";
+
+    // Prefill nama tamu dari ?to= jika ada
+    const params = new URLSearchParams(window.location.search);
+    const toParam = params.get("to");
+    if (toParam && toParam.trim() && nameInput && !nameInput.value) {
+      nameInput.value = toParam.trim();
+    }
+
+    const toggleGuestsField = () => {
+      if (!guestsWrap || !statusInput) return;
+      const attending = statusInput.value === "Hadir";
+      guestsWrap.style.opacity = attending ? "1" : "0.45";
+      guestsInput.disabled = !attending;
+    };
+    if (statusInput) {
+      statusInput.addEventListener("change", toggleGuestsField);
+      toggleGuestsField();
+    }
+
+    const loadEntries = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (_) {
+        // Gunakan data awal jika localStorage diblokir
+      }
+      return Array.isArray(cfg.rsvp?.initialWishes) ? [...cfg.rsvp.initialWishes] : [];
+    };
+
+    const saveEntries = (entries) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (_) {
+        // Abaikan jika quota penuh / mode privat
+      }
+    };
+
+    const renderEntries = (entries) => {
+      wishesList.innerHTML = "";
+      let hadirCount = 0;
+      let tidakCount = 0;
+
+      entries.forEach((item) => {
+        if (item.status === "Hadir") hadirCount += Number(item.guests || 1);
+        else tidakCount += 1;
+
+        const card = document.createElement("div");
+        card.className = "wish-item";
+
+        const head = document.createElement("div");
+        head.className = "wish-head";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "wish-name";
+        nameEl.textContent = item.name || "Tamu";
+
+        const badge = document.createElement("span");
+        const isHadir = item.status === "Hadir";
+        badge.className = `wish-badge ${isHadir ? "is-hadir" : "is-tidak"}`;
+        badge.textContent = isHadir ? `Hadir (${item.guests || 1})` : "Tidak Hadir";
+
+        const msgEl = document.createElement("p");
+        msgEl.className = "wish-message";
+        msgEl.textContent = item.message || "";
+
+        head.append(nameEl, badge);
+        card.append(head, msgEl);
+        wishesList.appendChild(card);
+      });
+
+      if (statHadir) statHadir.textContent = String(hadirCount);
+      if (statTidak) statTidak.textContent = String(tidakCount);
+    };
+
+    let entries = loadEntries();
+    renderEntries(entries);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = (nameInput.value || "").trim();
+      const status = statusInput.value;
+      const guests = status === "Hadir" ? Number(guestsInput.value || 1) : 0;
+      const message = (msgInput.value || "").trim();
+
+      if (!name || !message) {
+        feedback.style.color = "#8b2d3b";
+        feedback.textContent = "Mohon lengkapi nama dan ucapan Anda.";
+        return;
+      }
+
+      const newEntry = { name, status, guests, message };
+      entries = [newEntry, ...entries];
+      saveEntries(entries);
+      renderEntries(entries);
+
+      feedback.style.color = "#2f6f5e";
+      feedback.textContent = "Terima kasih! Konfirmasi & ucapan Anda telah tersimpan.";
+      msgInput.value = "";
+
+      // Tampilkan tombol opsional kirim via WhatsApp jika nomor diisi di config.js
+      const waNumber = (cfg.rsvp?.whatsappNumber || "").replace(/[^0-9]/g, "");
+      if (waLink && waNumber) {
+        const text = `Halo, saya ${name}. Konfirmasi: ${status}${status === "Hadir" ? ` (${guests} orang)` : ""}. Ucapan: ${message}`;
+        waLink.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+        waLink.removeAttribute("hidden");
+      }
+    });
+  }
+
+  /* -------------------------------------
      Inisialisasi
      ------------------------------------- */
   document.addEventListener("DOMContentLoaded", () => {
     bindConfig();
     startCountdown();
     const startMusic = setupMusic();
+    setupGift();
+    setupRSVP();
     setupScrollAnimations();
     setupOpeningSequence(startMusic);
   });

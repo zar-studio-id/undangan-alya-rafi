@@ -289,6 +289,80 @@
           <div class="gallery-grid" id="galleryGrid"></div>
         </section>
 
+        <!-- AMPLOP DIGITAL -->
+        <section class="section compact-section" id="giftSection">
+          <div class="card-rounded card-double reveal-up">
+            <h2 class="section-script-title" data-bind="gift.title">Amplop Digital</h2>
+            <p class="card-body-text" data-bind="gift.description"></p>
+            <button type="button" class="btn-pill-navy" id="btnToggleGift" aria-expanded="false" aria-controls="giftPanel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="8" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8" />
+                <path d="M12 8v12M3 12h18M7.5 8C6 8 5 6.8 5 5.6 5 4.2 6.2 3.5 7.4 3.5c2 0 4.6 4.5 4.6 4.5s2.6-4.5 4.6-4.5c1.2 0 2.4.7 2.4 2.1 0 1.2-1 2.4-2.5 2.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-bind="gift.toggleButtonText">Kirim Hadiah</span>
+            </button>
+
+            <div class="gift-panel" id="giftPanel" hidden>
+              <div class="gift-accounts" id="giftAccounts"></div>
+              <div class="gift-address-card" id="giftAddressCard"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RSVP & UCAPAN -->
+        <section class="section compact-section" id="rsvpSection">
+          <div class="card-rounded card-double reveal-up">
+            <h2 class="section-script-title" data-bind="rsvp.title">RSVP &amp; Ucapan</h2>
+            <p class="card-body-text" data-bind="rsvp.description"></p>
+
+            <form class="rsvp-form" id="rsvpForm" novalidate>
+              <label class="rsvp-field">
+                <span>Nama Lengkap</span>
+                <input type="text" id="rsvpName" name="name" placeholder="Tuliskan nama Anda" required maxlength="80" />
+              </label>
+
+              <div class="rsvp-row">
+                <label class="rsvp-field">
+                  <span>Kehadiran</span>
+                  <select id="rsvpStatus" name="status">
+                    <option value="Hadir">Hadir</option>
+                    <option value="Tidak Hadir">Tidak Hadir</option>
+                  </select>
+                </label>
+
+                <label class="rsvp-field" id="rsvpGuestsWrap">
+                  <span>Jumlah Tamu</span>
+                  <select id="rsvpGuests" name="guests">
+                    <option value="1">1 Orang</option>
+                    <option value="2">2 Orang</option>
+                    <option value="3">3 Orang</option>
+                    <option value="4">4 Orang</option>
+                    <option value="5">5 Orang</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="rsvp-field">
+                <span>Ucapan &amp; Doa</span>
+                <textarea id="rsvpMessage" name="message" rows="3" placeholder="Tuliskan doa dan ucapan terbaik untuk kedua mempelai" required maxlength="500"></textarea>
+              </label>
+
+              <button type="submit" class="btn-pill-navy rsvp-submit" data-bind="rsvp.buttonText">Kirim Konfirmasi</button>
+              <a class="btn-pill-outline rsvp-wa" id="rsvpWaLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                Kirim juga via WhatsApp
+              </a>
+              <p class="rsvp-feedback" id="rsvpFeedback" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="rsvp-stats" id="rsvpStats">
+              <div class="rsvp-stat-box"><strong id="statHadir">0</strong><span>Hadir</span></div>
+              <div class="rsvp-stat-box"><strong id="statTidak">0</strong><span>Tidak Hadir</span></div>
+            </div>
+
+            <div class="wishes-list" id="wishesList"></div>
+          </div>
+        </section>
+
         <!-- PENUTUP -->
         <footer class="section closing-section">
           <div class="card-rounded closing-card reveal-up">

@@ -150,6 +150,54 @@ window.INVITATION_CONFIG = {
     "assets/galeri-6.jpg"
   ],
 
+  // Amplop Digital (ubah nomor rekening / alamat di sini)
+  gift: {
+    title: "Amplop Digital",
+    description: "Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun apabila memberi adalah ungkapan tanda kasih, Anda dapat mengirimkannya melalui tautan berikut.",
+    toggleButtonText: "Kirim Hadiah",
+    accounts: [
+      {
+        bank: "BCA",
+        number: "1234567890",
+        holder: "Alya Nadhira Putri"
+      },
+      {
+        bank: "Bank Mandiri",
+        number: "9876543210123",
+        holder: "Rafi Mahendra Kusuma"
+      },
+      {
+        bank: "DANA / GoPay",
+        number: "081234567890",
+        holder: "Alya Nadhira Putri"
+      }
+    ],
+    physicalAddress: {
+      label: "Kirim Kado Fisik",
+      recipient: "Alya & Rafi",
+      address: "Jl. Taman Melati No. 18, Jakarta Selatan 12430",
+      phone: "081234567890"
+    }
+  },
+
+  // RSVP & Ucapan
+  rsvp: {
+    title: "RSVP & Ucapan",
+    description: "Mohon kesediaan Anda untuk mengonfirmasi kehadiran serta menuliskan doa terbaik bagi kami.",
+    buttonText: "Kirim Konfirmasi",
+    // Opsional: isi nomor WA format 628xxx jika ingin tombol "Kirim via WhatsApp" aktif
+    whatsappNumber: "",
+    // Contoh ucapan awal (boleh dikosongkan menjadi [])
+    initialWishes: [
+      {
+        name: "Nadia & Dimas",
+        status: "Hadir",
+        guests: 2,
+        message: "Selamat menempuh hidup baru Alya & Rafi. Semoga selalu diberkahi kebahagiaan dan ketenangan bersama!"
+      }
+    ]
+  },
+
   // Penutup
   closing: {
     text: "Merupakan suatu kebahagiaan dan kehormatan bagi kami atas kehadiran serta doa restu Anda.",
