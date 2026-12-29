@@ -342,7 +342,7 @@
   }
 
   /* -------------------------------------
-     Animasi Burung Melintas Berulang (Hyper Cinematic)
+     Animasi Burung Melintas Berulang (Hyper Smooth)
      ------------------------------------- */
   function startBirdsAnimation() {
     if (prefersReduced || typeof window.gsap === "undefined") return;
@@ -350,72 +350,60 @@
     const bird2 = document.getElementById("birdImg2");
 
     if (bird1) {
+      gsap.killTweensOf(bird1);
       gsap.fromTo(
         bird1,
-        { x: -90, y: 24, z: 60, opacity: 0, scale: 0.68, rotation: -8, rotationY: -18 },
+        { x: -90, y: 20, opacity: 0, scale: 0.7, rotation: -6 },
         {
           x: 560,
-          y: -110,
-          z: 140,
-          opacity: 0.96,
-          scale: 1.08,
-          rotation: 5,
-          rotationY: 10,
-          duration: 4.8,
+          y: -95,
+          opacity: 0.95,
+          scale: 1.04,
+          rotation: 4,
+          duration: 5.2,
           ease: "none",
           repeat: -1,
-          repeatDelay: 1.2
+          repeatDelay: 1.4
         }
       );
-      gsap.to(bird1, {
-        yPercent: -26,
-        duration: 0.42,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut"
-      });
     }
 
     if (bird2) {
+      gsap.killTweensOf(bird2);
       gsap.fromTo(
         bird2,
-        { x: -70, y: 12, z: 20, opacity: 0, scale: 0.52, rotation: -5, rotationY: -12 },
+        { x: -70, y: 12, opacity: 0, scale: 0.55, rotation: -4 },
         {
           x: 550,
-          y: -85,
-          z: 90,
-          opacity: 0.85,
-          scale: 0.92,
-          rotation: 6,
-          rotationY: 8,
-          duration: 5.9,
-          delay: 1.6,
+          y: -75,
+          opacity: 0.82,
+          scale: 0.88,
+          rotation: 5,
+          duration: 6.4,
+          delay: 1.8,
           ease: "none",
           repeat: -1,
-          repeatDelay: 1.6
+          repeatDelay: 1.8
         }
       );
-      gsap.to(bird2, {
-        yPercent: 24,
-        duration: 0.5,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut"
-      });
     }
   }
 
   /* -------------------------------------
-     Hyper Cinematic 3D Motion Engine (Semua Lapisan Layer)
+     Hyper Cinematic 3D Motion Engine (Bebas Konflik & Aman Mobile)
+     Dipanggil SETELAH animasi pembukaan selesai membuka scroll.
      ------------------------------------- */
+  let scrollEngineStarted = false;
   function setupScrollAnimations() {
+    if (scrollEngineStarted) return;
     if (prefersReduced || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
       return;
     }
+    scrollEngineStarted = true;
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Continuous 3D Depth Parallax pada SELURUH lapisan latar
+    // 1. Parallax 3D kontinu pada lapisan latar (tanpa konflik tween lain)
     const contentRoot = document.getElementById("invitationContent") || document.body;
     const layerSky = document.getElementById("layerSky");
     const layerTrees = document.getElementById("layerTrees");
@@ -429,97 +417,74 @@
         trigger: contentRoot,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.35
+        scrub: 0.4
       }
     });
 
     if (layerSky) {
-      parallaxTL.to(layerSky, { yPercent: -10, scale: 1.14, rotationX: 4, ease: "none" }, 0);
+      parallaxTL.to(layerSky, { yPercent: -8, scale: 1.1, ease: "none" }, 0);
     }
     if (layerTrees) {
-      parallaxTL.to(layerTrees, { yPercent: -22, scale: 1.24, rotationX: 7, z: 30, ease: "none" }, 0);
+      parallaxTL.to(layerTrees, { yPercent: -16, scale: 1.16, ease: "none" }, 0);
     }
     if (layerBuilding) {
-      parallaxTL.to(layerBuilding, { yPercent: -34, scale: 1.32, rotationX: 9, z: 75, ease: "none" }, 0);
+      parallaxTL.to(layerBuilding, { yPercent: -24, scale: 1.22, ease: "none" }, 0);
     }
     if (layerFloralBottom) {
-      parallaxTL.to(layerFloralBottom, { yPercent: 18, scale: 1.26, rotationX: -8, z: 120, ease: "none" }, 0);
-    }
-    if (sideLeft) {
-      parallaxTL.to(sideLeft, { x: -24, yPercent: 12, rotationY: 16, rotationZ: -7, scale: 1.1, ease: "none" }, 0);
-    }
-    if (sideRight) {
-      parallaxTL.to(sideRight, { x: 24, yPercent: 12, rotationY: -16, rotationZ: 7, scaleX: -1.1, scaleY: 1.1, ease: "none" }, 0);
+      parallaxTL.to(layerFloralBottom, { yPercent: 12, scale: 1.14, ease: "none" }, 0);
     }
 
-    // 2. Ambient Cinematic Wind Sway 3D pada bunga samping & bangunan
+    // 2. Ayunan halus 3D pada bunga samping (hanya 1 tween per elemen, tidak bentrok scrub)
     if (sideLeft) {
       gsap.to(sideLeft, {
-        rotationZ: 3.5,
-        rotationY: 8,
-        duration: 2.1,
+        rotationZ: 2.5,
+        rotationY: 7,
+        duration: 2.4,
         yoyo: true,
         repeat: -1,
-        ease: "sine.inOut"
+        ease: "sine.inOut",
+        transformOrigin: "left top"
       });
     }
     if (sideRight) {
       gsap.to(sideRight, {
-        rotationZ: -3.5,
-        rotationY: -8,
-        duration: 2.3,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut"
-      });
-    }
-    if (layerFloralBottom) {
-      gsap.to(layerFloralBottom, {
-        rotationZ: 1.2,
-        y: -8,
+        scaleX: -1,
+        rotationZ: -2.5,
+        rotationY: -7,
         duration: 2.6,
         yoyo: true,
         repeat: -1,
-        ease: "sine.inOut"
+        ease: "sine.inOut",
+        transformOrigin: "right top"
       });
     }
 
-    // 3. Interaktif 3D Pointer / Touch / Gyroscope Drift (semua layer)
-    const sceneBackdrop = document.getElementById("sceneBackdrop");
-    if (sceneBackdrop) {
-      const quickSkyX = layerSky ? gsap.quickTo(layerSky, "x", { duration: 0.35, ease: "power3.out" }) : null;
-      const quickTreeX = layerTrees ? gsap.quickTo(layerTrees, "x", { duration: 0.3, ease: "power3.out" }) : null;
-      const quickBldX = layerBuilding ? gsap.quickTo(layerBuilding, "x", { duration: 0.26, ease: "power3.out" }) : null;
-      const quickFlwX = layerFloralBottom ? gsap.quickTo(layerFloralBottom, "x", { duration: 0.22, ease: "power3.out" }) : null;
-      const quickTiltY = gsap.quickTo(sceneBackdrop, "rotationY", { duration: 0.4, ease: "power2.out" });
-      const quickTiltX = gsap.quickTo(sceneBackdrop, "rotationX", { duration: 0.4, ease: "power2.out" });
+    // 3. Interaktif tilt halus hanya di horizontal X (tidak menimpa Y/scale parallax)
+    const quickSkyX = layerSky ? gsap.quickTo(layerSky, "x", { duration: 0.35, ease: "power3.out" }) : null;
+    const quickTreeX = layerTrees ? gsap.quickTo(layerTrees, "x", { duration: 0.3, ease: "power3.out" }) : null;
+    const quickBldX = layerBuilding ? gsap.quickTo(layerBuilding, "x", { duration: 0.25, ease: "power3.out" }) : null;
+    const quickFlwX = layerFloralBottom ? gsap.quickTo(layerFloralBottom, "x", { duration: 0.22, ease: "power3.out" }) : null;
 
-      const applyTilt = (nx, ny) => {
-        if (quickSkyX) quickSkyX(nx * -6);
-        if (quickTreeX) quickTreeX(nx * -14);
-        if (quickBldX) quickBldX(nx * -22);
-        if (quickFlwX) quickFlwX(nx * -30);
-        quickTiltY(nx * 2.4);
-        quickTiltX(ny * -1.8);
-      };
+    const applyDriftX = (nx) => {
+      if (quickSkyX) quickSkyX(nx * -5);
+      if (quickTreeX) quickTreeX(nx * -10);
+      if (quickBldX) quickBldX(nx * -16);
+      if (quickFlwX) quickFlwX(nx * -22);
+    };
 
-      window.addEventListener("pointermove", (e) => {
-        const nx = (e.clientX / window.innerWidth) * 2 - 1;
-        const ny = (e.clientY / window.innerHeight) * 2 - 1;
-        applyTilt(nx, ny);
-      }, { passive: true });
+    window.addEventListener("pointermove", (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      applyDriftX(nx);
+    }, { passive: true });
 
-      window.addEventListener("deviceorientation", (e) => {
-        if (e.gamma === null || e.beta === null) return;
-        const nx = Math.max(-1, Math.min(1, e.gamma / 22));
-        const ny = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
-        applyTilt(nx, ny);
-      }, { passive: true });
-    }
+    window.addEventListener("deviceorientation", (e) => {
+      if (typeof e.gamma !== "number") return;
+      const nx = Math.max(-1, Math.min(1, e.gamma / 24));
+      applyDriftX(nx);
+    }, { passive: true });
 
-    // 4. Hyper 3D Cinematic Entrance untuk semua section / kartu umum
+    // 4. Hyper 3D Cinematic Entrance (TANPA Z negatif agar tidak terpotong di belakang latar)
     gsap.utils.toArray(".reveal-up").forEach((el, idx) => {
-      // Lewati kartu yang punya animasi khusus di bawah agar tidak bentrok
       if (
         el.classList.contains("event-capsule") ||
         el.classList.contains("timeline-item") ||
@@ -532,52 +497,52 @@
       gsap.fromTo(
         el,
         {
-          y: 44,
-          z: -120,
-          rotationX: 16,
-          rotationY: idx % 2 === 0 ? -7 : 7,
-          scale: 0.9,
+          y: 36,
+          rotationX: 14,
+          rotationY: idx % 2 === 0 ? -5 : 5,
+          scale: 0.92,
           opacity: 0,
           transformPerspective: 1000
         },
         {
           y: 0,
-          z: 0,
           rotationX: 0,
           rotationY: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.52,
+          duration: 0.48,
           ease: "power4.out",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: el,
-            start: "top 90%",
+            start: "top 92%",
             once: true
           }
         }
       );
     });
 
-    // 5. Foto Kubah — Hyper 3D Zoom & Tilt Scrub
+    // 5. Foto Kubah — Hyper 3D Zoom + Scrub Halus
     const archCard = document.querySelector(".arch-photo-card");
     if (archCard) {
       gsap.fromTo(
         archCard,
-        { y: 60, z: -180, rotationX: 22, scale: 0.82, opacity: 0, transformPerspective: 1000 },
+        { y: 46, rotationX: 16, scale: 0.88, opacity: 0, transformPerspective: 1000 },
         {
-          y: 0, z: 0, rotationX: 0, scale: 1, opacity: 1,
-          duration: 0.58, ease: "expo.out",
-          scrollTrigger: { trigger: archCard, start: "top 90%", once: true }
+          y: 0, rotationX: 0, scale: 1, opacity: 1,
+          duration: 0.52, ease: "expo.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: archCard, start: "top 92%", once: true }
         }
       );
       const archImg = archCard.querySelector("img");
       if (archImg) {
         gsap.fromTo(
           archImg,
-          { scale: 1.18, yPercent: -6 },
+          { scale: 1.14, yPercent: -5 },
           {
-            scale: 1.0, yPercent: 6, ease: "none",
-            scrollTrigger: { trigger: archCard, start: "top bottom", end: "bottom top", scrub: 0.35 }
+            scale: 1, yPercent: 5, ease: "none",
+            scrollTrigger: { trigger: archCard, start: "top bottom", end: "bottom top", scrub: 0.4 }
           }
         );
       }
@@ -588,76 +553,72 @@
     if (quoteCard) {
       gsap.fromTo(
         ".quote-floral-left",
-        { x: -110, z: 90, rotationY: 42, rotationZ: -18, opacity: 0, transformPerspective: 900 },
+        { x: -70, rotationY: 28, opacity: 0, transformPerspective: 900 },
         {
-          x: 0, z: 0, rotationY: 0, rotationZ: 0, opacity: 1,
-          duration: 0.52, ease: "expo.out",
-          scrollTrigger: { trigger: quoteCard, start: "top 88%", once: true }
+          x: 0, rotationY: 0, opacity: 1,
+          duration: 0.5, ease: "expo.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: quoteCard, start: "top 90%", once: true }
         }
       );
       gsap.fromTo(
         ".quote-floral-right",
-        { x: 110, z: 90, rotationY: -42, rotationZ: 18, opacity: 0, transformPerspective: 900 },
+        { x: 70, scaleX: -1, rotationY: -28, opacity: 0, transformPerspective: 900 },
         {
-          x: 0, z: 0, rotationY: 0, rotationZ: 0, opacity: 1,
-          duration: 0.52, ease: "expo.out",
-          scrollTrigger: { trigger: quoteCard, start: "top 88%", once: true }
+          x: 0, scaleX: -1, rotationY: 0, opacity: 1,
+          duration: 0.5, ease: "expo.out",
+          scrollTrigger: { trigger: quoteCard, start: "top 90%", once: true }
         }
       );
     }
 
-    // 7. Profil Mempelai — Hyper 3D Stagger Flip + Zoom Scrub
+    // 7. Profil Mempelai — Hyper 3D Stagger + Zoom Scrub
     const coupleSection = document.getElementById("coupleSection");
     if (coupleSection) {
       gsap.fromTo(
         coupleSection.querySelectorAll(".stagger-item"),
+        { y: 38, rotationX: 14, scale: 0.9, opacity: 0, transformPerspective: 1000 },
         {
-          y: 48,
-          z: -140,
-          rotationX: 20,
-          scale: 0.88,
-          opacity: 0,
-          transformPerspective: 1000
-        },
-        {
-          y: 0, z: 0, rotationX: 0, scale: 1, opacity: 1,
-          duration: 0.52, stagger: 0.09, ease: "expo.out",
-          scrollTrigger: { trigger: coupleSection, start: "top 82%", once: true }
+          y: 0, rotationX: 0, scale: 1, opacity: 1,
+          duration: 0.48, stagger: 0.1, ease: "expo.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: coupleSection, start: "top 86%", once: true }
         }
       );
     }
     gsap.utils.toArray(".zoom-soft").forEach((img) => {
       gsap.fromTo(
         img,
-        { scale: 1.22, yPercent: -5 },
+        { scale: 1.15 },
         {
-          scale: 1.0, yPercent: 5, ease: "none",
-          scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: 0.35 }
+          scale: 1, ease: "none",
+          scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: 0.4 }
         }
       );
     });
 
-    // 8. Countdown Full Photo — Hyper Cinematic Depth Scrub
+    // 8. Countdown Full Photo — Depth Scrub
     const cdBg = document.querySelector(".countdown-bg");
     const cdSec = document.getElementById("countdownSection");
     if (cdBg && cdSec) {
       gsap.fromTo(
         cdBg,
-        { scale: 1.24, yPercent: -8 },
+        { scale: 1.18, yPercent: -6 },
         {
-          scale: 1.02, yPercent: 8, ease: "none",
-          scrollTrigger: { trigger: cdSec, start: "top bottom", end: "bottom top", scrub: 0.35 }
+          scale: 1.02, yPercent: 6, ease: "none",
+          scrollTrigger: { trigger: cdSec, start: "top bottom", end: "bottom top", scrub: 0.4 }
         }
       );
     }
     gsap.utils.toArray(".cd-box").forEach((box, idx) => {
       gsap.fromTo(
         box,
-        { y: 26, z: -80, rotationX: 45, opacity: 0, transformPerspective: 800 },
+        { y: 20, rotationX: 30, opacity: 0, transformPerspective: 800 },
         {
-          y: 0, z: 0, rotationX: 0, opacity: 1,
-          duration: 0.42, delay: idx * 0.05, ease: "back.out(1.6)",
-          scrollTrigger: { trigger: cdSec, start: "top 80%", once: true }
+          y: 0, rotationX: 0, opacity: 1,
+          duration: 0.38, delay: idx * 0.05, ease: "back.out(1.5)",
+          clearProps: "transform",
+          scrollTrigger: { trigger: cdSec, start: "top 86%", once: true }
         }
       );
     });
@@ -668,68 +629,65 @@
       gsap.fromTo(
         cap,
         {
-          x: fromLeft ? -48 : 48,
-          y: 44,
-          z: -160,
-          rotationY: fromLeft ? 28 : -28,
-          rotationX: 12,
-          scale: 0.84,
+          x: fromLeft ? -36 : 36,
+          y: 34,
+          rotationY: fromLeft ? 20 : -20,
+          scale: 0.88,
           opacity: 0,
           transformPerspective: 1100
         },
         {
-          x: 0, y: 0, z: 0, rotationY: 0, rotationX: 0, scale: 1, opacity: 1,
-          duration: 0.56, ease: "expo.out",
-          scrollTrigger: { trigger: cap, start: "top 90%", once: true }
+          x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1,
+          duration: 0.52, ease: "expo.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: cap, start: "top 92%", once: true }
         }
       );
     });
 
-    // 10. Timeline Bertitik Hati — Hyper 3D Alternating Slide
+    // 10. Timeline Bertitik Hati — Hyper 3D Slide
     gsap.utils.toArray(".timeline-item").forEach((item, idx) => {
       gsap.fromTo(
         item,
         {
-          x: idx % 2 === 0 ? 52 : -36,
-          z: -120,
-          rotationY: idx % 2 === 0 ? -18 : 14,
-          scale: 0.9,
+          x: idx % 2 === 0 ? 36 : -28,
+          rotationY: idx % 2 === 0 ? -14 : 12,
+          scale: 0.92,
           opacity: 0,
           transformPerspective: 1000
         },
         {
-          x: 0, z: 0, rotationY: 0, scale: 1, opacity: 1,
-          duration: 0.48, ease: "power4.out",
-          scrollTrigger: { trigger: item, start: "top 90%", once: true }
+          x: 0, rotationY: 0, scale: 1, opacity: 1,
+          duration: 0.45, ease: "power4.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: item, start: "top 92%", once: true }
         }
       );
     });
 
-    // 11. Galeri 2 Kolom — Hyper 3D Stagger Flip Pop
-    const galleryItems = gsap.utils.toArray(".gallery-item");
-    if (galleryItems.length) {
-      galleryItems.forEach((item, idx) => {
-        const isLeft = idx % 2 === 0;
-        gsap.fromTo(
-          item,
-          {
-            x: isLeft ? -28 : 28,
-            y: 34,
-            z: -110,
-            rotationY: isLeft ? 22 : -22,
-            rotationX: 14,
-            scale: 0.82,
-            opacity: 0,
-            transformPerspective: 950
-          },
-          {
-            x: 0, y: 0, z: 0, rotationY: 0, rotationX: 0, scale: 1, opacity: 1,
-            duration: 0.46, delay: (idx % 2) * 0.06, ease: "expo.out",
-            scrollTrigger: { trigger: item, start: "top 92%", once: true }
-          }
-        );
-      });
-    }
+    // 11. Galeri 2 Kolom — Hyper 3D Flip Pop
+    gsap.utils.toArray(".gallery-item").forEach((item, idx) => {
+      const isLeft = idx % 2 === 0;
+      gsap.fromTo(
+        item,
+        {
+          x: isLeft ? -22 : 22,
+          y: 26,
+          rotationY: isLeft ? 16 : -16,
+          scale: 0.86,
+          opacity: 0,
+          transformPerspective: 950
+        },
+        {
+          x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1,
+          duration: 0.42, delay: (idx % 2) * 0.05, ease: "expo.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: item, start: "top 94%", once: true }
+        }
+      );
+    });
+
+    ScrollTrigger.refresh();
   }
 
   /* -------------------------------------
@@ -863,8 +821,9 @@
         )
         .add(() => {
           document.body.classList.remove("is-locked");
+          setupScrollAnimations();
           if (typeof window.ScrollTrigger !== "undefined") {
-            window.ScrollTrigger.refresh();
+            setTimeout(() => window.ScrollTrigger.refresh(), 120);
           }
         });
     });
@@ -1126,7 +1085,6 @@
     const startMusic = setupMusic();
     setupGift();
     setupRSVP();
-    setupScrollAnimations();
     setupOpeningSequence(startMusic);
   });
 })();

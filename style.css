@@ -1457,86 +1457,38 @@ img {
 }
 
 /* =====================================
-   HYPER CINEMATIC 3D DEPTH LAYER ENGINE
+   HYPER CINEMATIC 3D (AMAN & STABIL DI MOBILE)
    ===================================== */
 .scene-backdrop {
   perspective: 1100px;
-  perspective-origin: 50% 45%;
 }
 
-.scene-zoom {
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
+.invitation-content {
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
 }
 
 .layer-img,
 .side-floral,
-.bird {
-  backface-visibility: hidden;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-}
-
-.invitation-content {
-  perspective: 1200px;
-  perspective-origin: 50% 35%;
-}
-
-.section,
-.quote-card-wrap,
-.events-stack,
-.timeline-list,
-.gallery-grid {
-  transform-style: preserve-3d;
-}
-
+.bird,
 .reveal-up,
 .event-capsule,
 .arch-photo-card,
-.quote-card,
-.couple-card,
-.person-block,
 .timeline-item,
-.video-frame,
-.gallery-item,
-.closing-card,
-.card-rounded {
+.gallery-item {
   backface-visibility: hidden;
-  transform-style: preserve-3d;
+  -webkit-backface-visibility: hidden;
   will-change: transform, opacity;
 }
 
 .arch-photo-card img,
 .countdown-bg,
-.person-photo-wrap img,
-.timeline-photo,
-.gallery-item img {
+.person-photo-wrap img {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
-  backface-visibility: hidden;
 }
 
-.quote-floral {
-  backface-visibility: hidden;
-  will-change: transform, opacity;
-}
-
-/* Subtle cinematic glass sheen on cards */
-.card-rounded::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.02) 42%,
-    rgba(16, 38, 90, 0.03) 100%
-  );
-  opacity: 0.7;
-}
-
-/* Keep scroll smooth while ScrollTrigger handles hyper 3D motion */
 @media (prefers-reduced-motion: reduce) {
   .scene-backdrop,
   .invitation-content {
@@ -1547,7 +1499,9 @@ img {
   .bird,
   .reveal-up,
   .event-capsule,
-  .card-rounded {
+  .arch-photo-card,
+  .timeline-item,
+  .gallery-item {
     will-change: auto;
   }
 }
