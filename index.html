@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#10265A" />
+  <title>The Wedding Invitation</title>
+
+  <!-- Google Fonts: Pinyon Script & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Pinyon+Script&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="is-locked">
+  <div class="desktop-stage">
+    <main class="invitation-shell" id="app">
+
+      <!-- =====================================
+           LAPISAN LATAR PARALLAX (FIXED DI SHELL)
+           ===================================== -->
+      <div class="scene-backdrop" id="sceneBackdrop" aria-hidden="true">
+        <div class="scene-zoom" id="sceneZoom">
+          <img class="layer-img layer-sky" id="layerSky" src="assets/bg-langit.jpg" alt="" />
+          <img class="layer-img layer-trees" id="layerTrees" src="assets/pohon.png" alt="" />
+          <img class="layer-img layer-building" id="layerBuilding" src="assets/bangunan.png" alt="" />
+          <img class="layer-img layer-floral-bottom" id="layerFloralBottom" src="assets/bunga-depan.png" alt="" />
+        </div>
+
+        <!-- Burung melintas berulang -->
+        <div class="birds-layer" id="birdsLayer" aria-hidden="true">
+          <img class="bird bird-1" id="birdImg1" src="assets/burung.png" alt="" />
+          <img class="bird bird-2" id="birdImg2" src="assets/burung.png" alt="" />
+        </div>
+
+        <!-- Bunga samping kiri & kanan (cermin CSS) -->
+        <img class="side-floral side-floral-left" id="sideFloralLeft" src="assets/bunga-samping.png" alt="" />
+        <img class="side-floral side-floral-right" id="sideFloralRight" src="assets/bunga-samping.png" alt="" />
+      </div>
+
+      <!-- =====================================
+           GERBANG & PINTU PEMBUKA (LAYER TRANSISI)
+           ===================================== -->
+      <div class="gate-overlay" id="gateOverlay" aria-hidden="true">
+        <div class="doors-wrap" id="doorsWrap">
+          <div class="door-half door-left" id="doorLeft">
+            <img id="doorLeftImg" src="assets/pintu-kiri.png" alt="" />
+          </div>
+          <div class="door-half door-right" id="doorRight">
+            <img id="doorRightImg" src="assets/pintu-kiri.png" alt="" />
+          </div>
+        </div>
+        <div class="gate-frame" id="gateFrame">
+          <img id="gateImg" src="assets/gerbang.png" alt="" />
+        </div>
+      </div>
+
+      <!-- =====================================
+           1. COVER PEMBUKA
+           ===================================== -->
+      <section class="cover-overlay" id="coverOverlay" aria-label="Sampul Undangan">
+        <img class="cover-sky" id="coverSky" src="assets/bg-langit.jpg" alt="" aria-hidden="true" />
+        <img class="cover-floral-top" id="coverFloralTop" src="assets/bunga-atas.png" alt="" aria-hidden="true" />
+
+        <div class="cover-content">
+          <p class="eyebrow-script" data-bind="meta.eyebrow">The Wedding Of</p>
+
+          <div class="oval-frame cover-photo-wrap">
+            <img id="coverPhoto" src="assets/foto-cover.jpg" alt="Foto mempelai" data-photo-placeholder="Foto Sampul" />
+          </div>
+
+          <h1 class="cover-names" data-bind="meta.coupleShort">Alya &amp; Rafi</h1>
+
+          <div class="cover-guest-box">
+            <p class="guest-prefix" data-bind="meta.guestPrefix">Kepada Yth.</p>
+            <p class="guest-name" id="guestName">Bapak/Ibu/Saudara/i</p>
+            <p class="guest-note" data-bind="meta.guestNote"></p>
+          </div>
+
+          <button type="button" class="btn-pill-navy btn-open" id="btnOpen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <span data-bind="meta.openButtonText">Buka Undangan</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           KONTEN UTAMA (SCROLLABLE)
+           ===================================== -->
+      <div class="invitation-content" id="invitationContent">
+
+        <!-- HERO: PANEL TRANSPARAN + BINGKAI BERLEKUK SVG -->
+        <section class="section hero-section" id="heroSection">
+          <div class="hero-panel" id="heroPanel">
+            <!-- Bingkai berlekuk garis ganda (SVG) -->
+            <svg
+              class="hero-ornament-svg"
+              viewBox="0 0 320 420"
+              fill="none"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                class="frame-line frame-line-outer"
+                d="M160 12 C188 12 204 28 232 28 C264 28 286 48 286 78 C286 104 306 116 306 146 L306 274 C306 304 286 316 286 342 C286 372 264 392 232 392 C204 392 188 408 160 408 C132 408 116 392 88 392 C56 392 34 372 34 342 C34 316 14 304 14 274 L14 146 C14 116 34 104 34 78 C34 48 56 28 88 28 C116 28 132 12 160 12 Z"
+                stroke="#6B84A8"
+                stroke-width="2.2"
+              />
+              <path
+                class="frame-line frame-line-inner"
+                d="M160 22 C184 22 198 37 224 37 C252 37 274 54 274 82 C274 106 294 118 294 146 L294 274 C294 302 274 314 274 338 C274 366 252 383 224 383 C198 383 184 398 160 398 C136 398 122 383 96 383 C68 383 46 366 46 338 C46 314 26 302 26 274 L26 146 C26 118 46 106 46 82 C46 54 68 37 96 37 C122 37 136 22 160 22 Z"
+                stroke="#10265A"
+                stroke-width="1"
+              />
+            </svg>
+
+            <div class="hero-inner">
+              <p class="eyebrow-script hero-stagger" data-bind="meta.eyebrow">The Wedding Of</p>
+              <h2 class="hero-name hero-stagger" data-bind="meta.brideShort">Alya</h2>
+              <p class="hero-amp hero-stagger">&amp;</p>
+              <h2 class="hero-name hero-stagger" data-bind="meta.groomShort">Rafi</h2>
+              <p class="hero-date hero-stagger" data-bind="meta.displayDate">24 . 01 . 2027</p>
+
+              <div class="scroll-indicator hero-stagger" aria-hidden="true">
+                <span class="scroll-mouse">
+                  <span class="scroll-dot"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOTO KUBAH + KARTU KUTIPAN -->
+        <section class="section quote-band" id="quoteSection">
+          <div class="arch-photo-card reveal-up">
+            <img
+              id="archPhoto"
+              src="assets/foto-kubah.jpg"
+              alt="Potret pasangan"
+              loading="lazy"
+              data-photo-placeholder="Foto Kubah"
+            />
+          </div>
+
+          <div class="quote-card-wrap">
+            <img class="quote-floral quote-floral-left" src="assets/bunga-samping.png" alt="" loading="lazy" aria-hidden="true" />
+            <img class="quote-floral quote-floral-right" src="assets/bunga-samping.png" alt="" loading="lazy" aria-hidden="true" />
+
+            <div class="card-rounded quote-card reveal-up">
+              <p class="quote-initials" data-bind="quote.initials">A &amp; R</p>
+              <p class="quote-text" data-bind="quote.text"></p>
+              <p class="quote-source" data-bind="quote.source"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- DUA PROFIL FOTO OVAL -->
+        <section class="section couple-section" id="coupleSection">
+          <div class="couple-card card-rounded reveal-up">
+            <img class="crest-img" id="crestImg" src="assets/lambang.png" alt="" loading="lazy" aria-hidden="true" />
+            <h2 class="section-script-title" data-bind="coupleIntro.title">Bride &amp; Groom</h2>
+            <p class="intro-greeting" data-bind="coupleIntro.greeting"></p>
+            <p class="intro-desc" data-bind="coupleIntro.description"></p>
+
+            <!-- Mempelai Wanita -->
+            <div class="person-block stagger-item">
+              <div class="oval-frame person-photo-wrap">
+                <img
+                  id="bridePhoto"
+                  class="zoom-soft"
+                  src="assets/mempelai-wanita.jpg"
+                  alt="Mempelai Wanita"
+                  loading="lazy"
+                  data-photo-placeholder="Foto Wanita"
+                />
+              </div>
+              <h3 class="person-script" data-bind="bride.nickname">Alya</h3>
+              <p class="person-fullname" data-bind="bride.fullName"></p>
+              <p class="person-parents-line" data-bind="bride.parentsLine"></p>
+              <p class="person-parents" data-bind="bride.parents"></p>
+              <a class="person-ig" id="brideIg" href="https://instagram.com/" target="_blank" rel="noopener noreferrer" data-bind="bride.instagram"></a>
+            </div>
+
+            <div class="couple-divider" aria-hidden="true">&amp;</div>
+
+            <!-- Mempelai Pria -->
+            <div class="person-block stagger-item">
+              <div class="oval-frame person-photo-wrap">
+                <img
+                  id="groomPhoto"
+                  class="zoom-soft"
+                  src="assets/mempelai-pria.jpg"
+                  alt="Mempelai Pria"
+                  loading="lazy"
+                  data-photo-placeholder="Foto Pria"
+                />
+              </div>
+              <h3 class="person-script" data-bind="groom.nickname">Rafi</h3>
+              <p class="person-fullname" data-bind="groom.fullName"></p>
+              <p class="person-parents-line" data-bind="groom.parentsLine"></p>
+              <p class="person-parents" data-bind="groom.parents"></p>
+              <a class="person-ig" id="groomIg" href="https://instagram.com/" target="_blank" rel="noopener noreferrer" data-bind="groom.instagram"></a>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOTO PENUH BERGRADASI + HITUNG MUNDUR + SIMPAN TANGGAL -->
+        <section class="countdown-section reveal-up" id="countdownSection">
+          <img
+            id="countdownPhoto"
+            class="countdown-bg"
+            src="assets/foto-countdown.jpg"
+            alt="Save the date"
+            loading="lazy"
+            data-photo-placeholder="Foto Hitung Mundur"
+          />
+          <div class="countdown-gradient" aria-hidden="true"></div>
+          <div class="countdown-content">
+            <h2 class="section-script-title light-title" data-bind="countdown.title">Save The Date</h2>
+
+            <div class="countdown-grid" id="countdownGrid" aria-live="polite">
+              <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-label">Hari</span></div>
+              <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-label">Jam</span></div>
+              <div class="cd-box"><span class="cd-num" id="cdMinutes">00</span><span class="cd-label">Menit</span></div>
+              <div class="cd-box"><span class="cd-num" id="cdSeconds">00</span><span class="cd-label">Detik</span></div>
+            </div>
+
+            <a class="btn-pill-light" id="btnSaveDate" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8" />
+                <path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span data-bind="countdown.calendarButtonText">Simpan Tanggal</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- DUA KARTU KAPSUL ACARA + GOOGLE MAPS -->
+        <section class="section events-section" id="eventsSection">
+          <div id="eventsContainer" class="events-stack"></div>
+        </section>
+
+        <!-- DRESS CODE 3 LINGKARAN WARNA -->
+        <section class="section compact-section" id="dressCodeSection">
+          <div class="card-rounded card-double reveal-up">
+            <h2 class="section-script-title" data-bind="dressCode.title">Dress Code</h2>
+            <p class="card-body-text" data-bind="dressCode.description"></p>
+            <div class="swatch-row" id="swatchRow"></div>
+          </div>
+        </section>
+
+        <!-- LIVE STREAMING -->
+        <section class="section compact-section" id="liveStreamSection">
+          <div class="card-rounded card-double reveal-up">
+            <h2 class="section-script-title" data-bind="liveStream.title">Live Streaming</h2>
+            <p class="card-body-text" data-bind="liveStream.description"></p>
+            <a class="btn-pill-navy" id="btnLiveStream" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="2" y="6" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M16 10l6-3v10l-6-3v-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+              <span data-bind="liveStream.buttonText">Lihat Live Streaming</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- TIMELINE BERTITIK HATI -->
+        <section class="section timeline-section" id="timelineSection">
+          <h2 class="section-script-title light-title-shadow reveal-up" data-bind="loveStoryTitle">Love Story</h2>
+          <div class="timeline-list" id="timelineList"></div>
+        </section>
+
+        <!-- VIDEO -->
+        <section class="section video-section" id="videoSection">
+          <h2 class="section-script-title light-title-shadow reveal-up" data-bind="video.title">Our Film</h2>
+          <div class="video-frame card-rounded reveal-up" id="videoContainer"></div>
+        </section>
+
+        <!-- GALERI 2 KOLOM -->
+        <section class="section gallery-section" id="gallerySection">
+          <h2 class="section-script-title light-title-shadow reveal-up" data-bind="galleryTitle">Our Moments</h2>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </section>
+
+        <!-- PENUTUP -->
+        <footer class="section closing-section">
+          <div class="card-rounded closing-card reveal-up">
+            <p class="closing-text" data-bind="closing.text"></p>
+            <p class="closing-thanks" data-bind="closing.thanks">Terima Kasih</p>
+            <p class="closing-couple" data-bind="closing.couple">Alya &amp; Rafi</p>
+          </div>
+        </footer>
+
+      </div>
+
+      <!-- =====================================
+           TOMBOL MUSIK BULAT BERPUTAR (KANAN BAWAH)
+           ===================================== -->
+      <button
+        type="button"
+        class="music-btn is-hidden"
+        id="musicBtn"
+        aria-label="Putar atau jeda musik"
+        aria-pressed="false"
+      >
+        <svg class="music-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 18V6l11-2v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="17.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+        <span class="music-slash" aria-hidden="true"></span>
+      </button>
+
+      <audio id="bgMusic" loop preload="none">
+        <source src="assets/musik.mp3" type="audio/mpeg" />
+      </audio>
+    </main>
+  </div>
+
+  <!-- GSAP + ScrollTrigger dari CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <!-- Config & Script Utama -->
+  <script src="config.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

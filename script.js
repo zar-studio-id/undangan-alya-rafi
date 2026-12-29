@@ -1,0 +1,618 @@
+(() => {
+  "use strict";
+
+  const cfg = window.INVITATION_CONFIG || {};
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let isOpened = false;
+  let countdownTimer = null;
+
+  /* -------------------------------------
+     Helper: ambil nilai bertingkat dari config
+     ------------------------------------- */
+  function getByPath(obj, path) {
+    return path.split(".").reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : ""), obj);
+  }
+
+  /* -------------------------------------
+     Helper: placeholder aman bila gambar belum ada
+     ------------------------------------- */
+  function attachPlaceholderFallback(img, label) {
+    if (!img) return;
+    const replaceWithPlaceholder = () => {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = "true";
+      const box = document.createElement("div");
+      box.className = "is-placeholder";
+      box.setAttribute("role", "img");
+      box.setAttribute("aria-label", label || "Foto belum tersedia");
+      box.textContent = label || "Unggah foto ke folder assets/";
+      if (img.classList.contains("countdown-bg")) {
+        box.style.position = "absolute";
+        box.style.inset = "0";
+      }
+      img.replaceWith(box);
+    };
+
+    img.addEventListener("error", replaceWithPlaceholder, { once: true });
+    if (img.complete && img.naturalWidth === 0) {
+      replaceWithPlaceholder();
+    }
+  }
+
+  /* -------------------------------------
+     Isi konten dinamis dari config.js
+     ------------------------------------- */
+  function bindConfig() {
+    if (cfg.meta?.pageTitle) {
+      document.title = cfg.meta.pageTitle;
+    }
+
+    document.querySelectorAll("[data-bind]").forEach((el) => {
+      const value = getByPath(cfg, el.dataset.bind);
+      if (value !== "") {
+        el.textContent = value;
+      }
+    });
+
+    // Nama tamu dari query string ?to= (menggunakan textContent agar aman dari XSS)
+    const params = new URLSearchParams(window.location.search);
+    const toParam = params.get("to");
+    const guestEl = document.getElementById("guestName");
+    if (guestEl) {
+      guestEl.textContent = toParam && toParam.trim()
+        ? toParam.trim()
+        : (cfg.meta?.defaultGuest || "Bapak/Ibu/Saudara/i");
+    }
+
+    // Set path aset gambar jika diubah di config.js
+    const assetMap = [
+      ["layerSky", cfg.assets?.bgSky],
+      ["coverSky", cfg.assets?.bgSky],
+      ["layerTrees", cfg.assets?.trees],
+      ["layerBuilding", cfg.assets?.building],
+      ["layerFloralBottom", cfg.assets?.floralBottom],
+      ["sideFloralLeft", cfg.assets?.floralSide],
+      ["sideFloralRight", cfg.assets?.floralSide],
+      ["gateImg", cfg.assets?.gate],
+      ["doorLeftImg", cfg.assets?.doorLeft],
+      ["doorRightImg", cfg.assets?.doorLeft],
+      ["birdImg1", cfg.assets?.bird],
+      ["birdImg2", cfg.assets?.bird],
+      ["coverFloralTop", cfg.assets?.floralTop],
+      ["crestImg", cfg.assets?.crest],
+      ["coverPhoto", cfg.assets?.coverPhoto],
+      ["archPhoto", cfg.assets?.archPhoto],
+      ["bridePhoto", cfg.bride?.photo],
+      ["groomPhoto", cfg.groom?.photo],
+      ["countdownPhoto", cfg.assets?.countdownPhoto]
+    ];
+
+    assetMap.forEach(([id, src]) => {
+      const el = document.getElementById(id);
+      if (el && src) el.src = src;
+    });
+
+    // Tautan Instagram & Live Stream
+    const brideIg = document.getElementById("brideIg");
+    if (brideIg && cfg.bride?.instagramUrl) brideIg.href = cfg.bride.instagramUrl;
+    const groomIg = document.getElementById("groomIg");
+    if (groomIg && cfg.groom?.instagramUrl) groomIg.href = cfg.groom.instagramUrl;
+
+    const btnLive = document.getElementById("btnLiveStream");
+    if (btnLive && cfg.liveStream?.url) btnLive.href = cfg.liveStream.url;
+
+    // Tautan Google Calendar (Simpan Tanggal)
+    const btnSaveDate = document.getElementById("btnSaveDate");
+    if (btnSaveDate && cfg.countdown?.calendarEvent) {
+      const ev = cfg.countdown.calendarEvent;
+      const gcal = new URL("https://calendar.google.com/calendar/render");
+      gcal.searchParams.set("action", "TEMPLATE");
+      gcal.searchParams.set("text", ev.title || "");
+      gcal.searchParams.set("dates", `${ev.startUTC}/${ev.endUTC}`);
+      gcal.searchParams.set("details", ev.details || "");
+      gcal.searchParams.set("location", ev.location || "");
+      btnSaveDate.href = gcal.toString();
+    }
+
+    // Audio musik
+    const bgMusic = document.getElementById("bgMusic");
+    if (bgMusic && cfg.assets?.music) {
+      const source = bgMusic.querySelector("source");
+      if (source) {
+        source.src = cfg.assets.music;
+        bgMusic.load();
+      }
+    }
+
+    // Render 2 kartu kapsul acara
+    const eventsContainer = document.getElementById("eventsContainer");
+    if (eventsContainer && Array.isArray(cfg.events)) {
+      eventsContainer.innerHTML = "";
+      cfg.events.forEach((ev) => {
+        const card = document.createElement("article");
+        card.className = "event-capsule reveal-up";
+
+        const bg = document.createElement("div");
+        bg.className = "event-capsule-bg";
+        card.appendChild(bg);
+
+        const frame = document.createElement("img");
+        frame.className = "event-capsule-frame";
+        frame.src = cfg.assets?.capsuleFrame || "assets/bingkai-kapsul.png";
+        frame.alt = "";
+        frame.loading = "lazy";
+        frame.setAttribute("aria-hidden", "true");
+        card.appendChild(frame);
+
+        const inner = document.createElement("div");
+        inner.className = "event-capsule-inner";
+        inner.innerHTML = `
+          <h3 class="event-title"></h3>
+          <p class="event-day"></p>
+          <p class="event-date-num"></p>
+          <p class="event-month"></p>
+          <p class="event-time"></p>
+          <p class="event-venue-label"></p>
+          <p class="event-venue-name"></p>
+          <p class="event-address"></p>
+          <a class="btn-pill-navy btn-map" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11z" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+            <span></span>
+          </a>
+        `;
+        inner.querySelector(".event-title").textContent = ev.title || "";
+        inner.querySelector(".event-day").textContent = ev.day || "";
+        inner.querySelector(".event-date-num").textContent = ev.dateNumber || "";
+        inner.querySelector(".event-month").textContent = ev.monthYear || "";
+        inner.querySelector(".event-time").textContent = ev.time || "";
+        inner.querySelector(".event-venue-label").textContent = ev.venueLabel || "Lokasi Acara";
+        inner.querySelector(".event-venue-name").textContent = ev.venueName || "";
+        inner.querySelector(".event-address").textContent = ev.address || "";
+        const mapLink = inner.querySelector(".btn-map");
+        mapLink.href = ev.mapUrl || "https://maps.google.com";
+        mapLink.querySelector("span").textContent = ev.mapButtonText || "Google Maps";
+
+        card.appendChild(inner);
+        eventsContainer.appendChild(card);
+      });
+    }
+
+    // Render Dress Code 3 lingkaran warna
+    const swatchRow = document.getElementById("swatchRow");
+    if (swatchRow && Array.isArray(cfg.dressCode?.colors)) {
+      swatchRow.innerHTML = "";
+      cfg.dressCode.colors.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "swatch-item";
+        const circle = document.createElement("span");
+        circle.className = "swatch-circle";
+        circle.style.backgroundColor = c.hex || "#10265A";
+        const name = document.createElement("span");
+        name.className = "swatch-name";
+        name.textContent = c.name || "";
+        item.append(circle, name);
+        swatchRow.appendChild(item);
+      });
+    }
+
+    // Render Timeline bertitik hati
+    const timelineList = document.getElementById("timelineList");
+    if (timelineList && Array.isArray(cfg.loveStory)) {
+      timelineList.innerHTML = "";
+      cfg.loveStory.forEach((story, idx) => {
+        const item = document.createElement("article");
+        item.className = "timeline-item reveal-up";
+
+        const heart = document.createElement("span");
+        heart.className = "timeline-heart";
+        heart.setAttribute("aria-hidden", "true");
+        heart.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.2-4.6-9.5-9A5.4 5.4 0 0 1 12 6.4 5.4 5.4 0 0 1 21.5 12c-2.3 4.4-9.5 9-9.5 9z"/></svg>`;
+
+        const card = document.createElement("div");
+        card.className = "card-rounded timeline-card";
+
+        const img = document.createElement("img");
+        img.className = "timeline-photo";
+        img.src = story.photo || "";
+        img.alt = story.date || `Cerita ${idx + 1}`;
+        img.loading = "lazy";
+        attachPlaceholderFallback(img, `Foto Story ${idx + 1}`);
+
+        const dateEl = document.createElement("h3");
+        dateEl.className = "timeline-date";
+        dateEl.textContent = story.date || "";
+
+        const descEl = document.createElement("p");
+        descEl.className = "timeline-desc";
+        descEl.textContent = story.description || "";
+
+        card.append(img, dateEl, descEl);
+        item.append(heart, card);
+        timelineList.appendChild(item);
+      });
+    }
+
+    // Render Video
+    const videoContainer = document.getElementById("videoContainer");
+    if (videoContainer && cfg.video) {
+      videoContainer.innerHTML = "";
+      if (cfg.video.type === "youtube" && cfg.video.src) {
+        const iframe = document.createElement("iframe");
+        iframe.src = cfg.video.src;
+        iframe.title = cfg.video.title || "Video Undangan";
+        iframe.loading = "lazy";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        videoContainer.appendChild(iframe);
+      } else {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        if (cfg.video.poster) video.poster = cfg.video.poster;
+        const src = document.createElement("source");
+        src.src = cfg.video.src || "assets/prewedding.mp4";
+        src.type = "video/mp4";
+        video.appendChild(src);
+        videoContainer.appendChild(video);
+      }
+    }
+
+    // Render Galeri 2 kolom
+    const galleryGrid = document.getElementById("galleryGrid");
+    if (galleryGrid && Array.isArray(cfg.gallery)) {
+      galleryGrid.innerHTML = "";
+      cfg.gallery.forEach((src, i) => {
+        const wrap = document.createElement("div");
+        wrap.className = "gallery-item reveal-up";
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = `Momen ${i + 1}`;
+        img.loading = "lazy";
+        attachPlaceholderFallback(img, `Galeri ${i + 1}`);
+        wrap.appendChild(img);
+        galleryGrid.appendChild(wrap);
+      });
+    }
+
+    // Fallback placeholder untuk semua foto utama
+    document.querySelectorAll("img[data-photo-placeholder]").forEach((img) => {
+      attachPlaceholderFallback(img, img.dataset.photoPlaceholder);
+    });
+  }
+
+  /* -------------------------------------
+     Hitung Mundur
+     ------------------------------------- */
+  function startCountdown() {
+    const target = new Date(cfg.countdown?.targetDateISO || "2027-01-24T09:00:00+07:00").getTime();
+    const dEl = document.getElementById("cdDays");
+    const hEl = document.getElementById("cdHours");
+    const mEl = document.getElementById("cdMinutes");
+    const sEl = document.getElementById("cdSeconds");
+    if (!dEl || !hEl || !mEl || !sEl) return;
+
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      dEl.textContent = String(days).padStart(2, "0");
+      hEl.textContent = String(hours).padStart(2, "0");
+      mEl.textContent = String(mins).padStart(2, "0");
+      sEl.textContent = String(secs).padStart(2, "0");
+    };
+
+    tick();
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  /* -------------------------------------
+     Musik Latar
+     ------------------------------------- */
+  function setupMusic() {
+    const btn = document.getElementById("musicBtn");
+    const audio = document.getElementById("bgMusic");
+    if (!btn || !audio) return;
+
+    const setPlayingUI = (playing) => {
+      btn.classList.toggle("is-playing", playing);
+      btn.setAttribute("aria-pressed", String(playing));
+    };
+
+    btn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+      } else {
+        audio.pause();
+        setPlayingUI(false);
+      }
+    });
+
+    return () => {
+      btn.classList.remove("is-hidden");
+      audio.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+    };
+  }
+
+  /* -------------------------------------
+     Animasi Burung Melintas Berulang
+     ------------------------------------- */
+  function startBirdsAnimation() {
+    if (prefersReduced || typeof window.gsap === "undefined") return;
+    const bird1 = document.getElementById("birdImg1");
+    const bird2 = document.getElementById("birdImg2");
+
+    if (bird1) {
+      gsap.fromTo(
+        bird1,
+        { x: -80, y: 20, opacity: 0, scale: 0.72, rotation: -6 },
+        {
+          x: 560,
+          y: -90,
+          opacity: 0.92,
+          scale: 1,
+          rotation: 4,
+          duration: 8.5,
+          ease: "none",
+          repeat: -1,
+          repeatDelay: 2.5
+        }
+      );
+    }
+
+    if (bird2) {
+      gsap.fromTo(
+        bird2,
+        { x: -60, y: 10, opacity: 0, scale: 0.55, rotation: -4 },
+        {
+          x: 540,
+          y: -70,
+          opacity: 0.78,
+          scale: 0.85,
+          rotation: 5,
+          duration: 10.5,
+          delay: 3.4,
+          ease: "none",
+          repeat: -1,
+          repeatDelay: 3.2
+        }
+      );
+    }
+  }
+
+  /* -------------------------------------
+     Animasi Saat Scroll (ScrollTrigger)
+     ------------------------------------- */
+  function setupScrollAnimations() {
+    if (prefersReduced || typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Reveal fade-up untuk semua kartu & elemen scroll
+    gsap.utils.toArray(".reveal-up").forEach((el) => {
+      gsap.from(el, {
+        y: 34,
+        opacity: 0,
+        duration: 0.85,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 86%",
+          once: true
+        }
+      });
+    });
+
+    // Stagger profil mempelai
+    const coupleSection = document.getElementById("coupleSection");
+    if (coupleSection) {
+      gsap.from(coupleSection.querySelectorAll(".stagger-item"), {
+        y: 30,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.22,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: coupleSection,
+          start: "top 75%",
+          once: true
+        }
+      });
+    }
+
+    // Zoom halus pada foto oval profil mempelai
+    gsap.utils.toArray(".zoom-soft").forEach((img) => {
+      gsap.fromTo(
+        img,
+        { scale: 1.08 },
+        {
+          scale: 1,
+          duration: 1.6,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: img,
+            start: "top 88%",
+            once: true
+          }
+        }
+      );
+    });
+
+    // Bunga kutipan masuk dari kiri dan kanan
+    const quoteCard = document.querySelector(".quote-card-wrap");
+    if (quoteCard) {
+      gsap.from(".quote-floral-left", {
+        x: -60,
+        opacity: 0,
+        duration: 0.9,
+        ease: "power2.out",
+        scrollTrigger: { trigger: quoteCard, start: "top 82%", once: true }
+      });
+      gsap.from(".quote-floral-right", {
+        x: 60,
+        opacity: 0,
+        duration: 0.9,
+        ease: "power2.out",
+        scrollTrigger: { trigger: quoteCard, start: "top 82%", once: true }
+      });
+    }
+  }
+
+  /* -------------------------------------
+     Rangkaian Animasi Pembukaan (6 Tahap)
+     ------------------------------------- */
+  function setupOpeningSequence(startMusic) {
+    const btnOpen = document.getElementById("btnOpen");
+    const coverOverlay = document.getElementById("coverOverlay");
+    const gateOverlay = document.getElementById("gateOverlay");
+    const doorLeft = document.getElementById("doorLeft");
+    const doorRight = document.getElementById("doorRight");
+    const gateFrame = document.getElementById("gateFrame");
+    const sceneZoom = document.getElementById("sceneZoom");
+    const layerBuilding = document.getElementById("layerBuilding");
+    const layerTrees = document.getElementById("layerTrees");
+    const layerFloralBottom = document.getElementById("layerFloralBottom");
+    const sideFlorals = document.querySelectorAll(".side-floral");
+    const content = document.getElementById("invitationContent");
+    const heroPanel = document.getElementById("heroPanel");
+    const heroStagger = document.querySelectorAll(".hero-stagger");
+    const frameLines = document.querySelectorAll(".frame-line");
+
+    if (!btnOpen) return;
+
+    // Siapkan dashoffset untuk garis bingkai SVG
+    frameLines.forEach((line) => {
+      if (typeof line.getTotalLength === "function") {
+        const len = line.getTotalLength();
+        line.style.strokeDasharray = `${len}`;
+        line.style.strokeDashoffset = `${len}`;
+      }
+    });
+
+    btnOpen.addEventListener("click", () => {
+      if (isOpened) return;
+      isOpened = true;
+
+      // Mulai musik segera pada interaksi klik
+      if (typeof startMusic === "function") startMusic();
+
+      // Mode reduced motion: langsung buka tanpa animasi panjang
+      if (prefersReduced || typeof window.gsap === "undefined") {
+        coverOverlay.style.display = "none";
+        gateOverlay.classList.remove("is-active");
+        content.classList.add("is-revealed");
+        frameLines.forEach((line) => (line.style.strokeDashoffset = "0"));
+        sideFlorals.forEach((el) => (el.style.opacity = "1"));
+        document.body.classList.remove("is-locked");
+        return;
+      }
+
+      gateOverlay.classList.add("is-active");
+
+      // Kondisi awal sebelum zoom-out
+      gsap.set(sceneZoom, { scale: 3, filter: "blur(8px)" });
+      gsap.set(layerBuilding, { y: 120, opacity: 0.7 });
+      gsap.set(layerTrees, { y: 60 });
+      gsap.set(layerFloralBottom, { y: 90, opacity: 0 });
+      gsap.set(heroPanel, { scale: 0.2, opacity: 0 });
+      gsap.set(heroStagger, { y: 18, opacity: 0 });
+
+      const tl = gsap.timeline();
+
+      // 2. Cover naik + fade (0.8 dtk)
+      tl.to(coverOverlay, {
+        yPercent: -100,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.inOut",
+        onComplete: () => {
+          coverOverlay.style.display = "none";
+        }
+      });
+
+      // 3. Pintu geser ke samping (1 dtk) & gerbang membesar keluar layar
+      tl.to(doorLeft, { xPercent: -115, duration: 1.0, ease: "power2.inOut" }, "+=0.05")
+        .to(doorRight, { xPercent: 115, duration: 1.0, ease: "power2.inOut" }, "<")
+        .to(
+          gateFrame,
+          {
+            scale: 4.2,
+            opacity: 0,
+            duration: 1.25,
+            ease: "power3.in",
+            onComplete: () => gateOverlay.classList.remove("is-active")
+          },
+          "<0.2"
+        );
+
+      // 4. Zoom-out 2.5 dtk: latar scale 3->1, blur 8->0, bangunan naik, parallax antarlapisan
+      tl.to(
+        sceneZoom,
+        {
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 2.5,
+          ease: "power3.out"
+        },
+        "<0.15"
+      )
+        .to(layerTrees, { y: 0, duration: 2.3, ease: "power3.out" }, "<")
+        .to(layerBuilding, { y: 0, opacity: 1, duration: 2.4, ease: "power3.out" }, "<0.1")
+        .to(layerFloralBottom, { y: 0, opacity: 1, duration: 1.8, ease: "power3.out" }, "<0.35")
+        .to(sideFlorals, { opacity: 1, duration: 1.1, ease: "power2.out" }, "<0.4")
+        // 5. Burung mulai melintas berulang
+        .add(() => startBirdsAnimation(), "<0.2");
+
+      // 6. Panel transparan scale 0.2->1, teks stagger, garis bingkai SVG masuk, scroll dibuka
+      tl.add(() => content.classList.add("is-revealed"), "-=0.8")
+        .to(heroPanel, { scale: 1, opacity: 1, duration: 0.9, ease: "power3.out" }, "<")
+        .to(
+          frameLines,
+          {
+            strokeDashoffset: 0,
+            duration: 1.2,
+            stagger: 0.16,
+            ease: "power2.inOut"
+          },
+          "<0.15"
+        )
+        .to(
+          heroStagger,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.12,
+            ease: "power2.out"
+          },
+          "<0.2"
+        )
+        .add(() => {
+          document.body.classList.remove("is-locked");
+          if (typeof window.ScrollTrigger !== "undefined") {
+            window.ScrollTrigger.refresh();
+          }
+        });
+    });
+  }
+
+  /* -------------------------------------
+     Inisialisasi
+     ------------------------------------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    bindConfig();
+    startCountdown();
+    const startMusic = setupMusic();
+    setupScrollAnimations();
+    setupOpeningSequence(startMusic);
+  });
+})();
