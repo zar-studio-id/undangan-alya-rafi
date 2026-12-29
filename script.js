@@ -342,7 +342,7 @@
   }
 
   /* -------------------------------------
-     Animasi Burung Melintas Berulang (Hyper Smooth)
+     Animasi Burung Melintas Berulang (Anggun & Halus)
      ------------------------------------- */
   function startBirdsAnimation() {
     if (prefersReduced || typeof window.gsap === "undefined") return;
@@ -353,17 +353,17 @@
       gsap.killTweensOf(bird1);
       gsap.fromTo(
         bird1,
-        { x: -90, y: 20, opacity: 0, scale: 0.7, rotation: -6 },
+        { x: -90, y: 18, opacity: 0, scale: 0.72, rotation: -4 },
         {
-          x: 560,
-          y: -95,
-          opacity: 0.95,
-          scale: 1.04,
-          rotation: 4,
-          duration: 5.2,
+          x: 540,
+          y: -85,
+          opacity: 0.92,
+          scale: 1,
+          rotation: 3,
+          duration: 8.5,
           ease: "none",
           repeat: -1,
-          repeatDelay: 1.4
+          repeatDelay: 2.2
         }
       );
     }
@@ -372,26 +372,26 @@
       gsap.killTweensOf(bird2);
       gsap.fromTo(
         bird2,
-        { x: -70, y: 12, opacity: 0, scale: 0.55, rotation: -4 },
+        { x: -70, y: 8, opacity: 0, scale: 0.56, rotation: -3 },
         {
-          x: 550,
-          y: -75,
-          opacity: 0.82,
-          scale: 0.88,
-          rotation: 5,
-          duration: 6.4,
-          delay: 1.8,
+          x: 530,
+          y: -65,
+          opacity: 0.78,
+          scale: 0.85,
+          rotation: 4,
+          duration: 10.2,
+          delay: 3.2,
           ease: "none",
           repeat: -1,
-          repeatDelay: 1.8
+          repeatDelay: 2.8
         }
       );
     }
   }
 
   /* -------------------------------------
-     Hyper Cinematic 3D Motion Engine (Bebas Konflik & Aman Mobile)
-     Dipanggil SETELAH animasi pembukaan selesai membuka scroll.
+     Smooth Cinematic Video-Motion Parallax Engine
+     (Elegan, tenang, & seragam seperti video referensi)
      ------------------------------------- */
   let scrollEngineStarted = false;
   function setupScrollAnimations() {
@@ -403,7 +403,7 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Parallax 3D kontinu pada lapisan latar (tanpa konflik tween lain)
+    // 1. Silky damped scroll parallax pada seluruh lapisan latar (seperti dolly kamera film)
     const contentRoot = document.getElementById("invitationContent") || document.body;
     const layerSky = document.getElementById("layerSky");
     const layerTrees = document.getElementById("layerTrees");
@@ -417,29 +417,28 @@
         trigger: contentRoot,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.4
+        scrub: 1.15
       }
     });
 
     if (layerSky) {
-      parallaxTL.to(layerSky, { yPercent: -8, scale: 1.1, ease: "none" }, 0);
+      parallaxTL.to(layerSky, { yPercent: -5, scale: 1.05, ease: "none" }, 0);
     }
     if (layerTrees) {
-      parallaxTL.to(layerTrees, { yPercent: -16, scale: 1.16, ease: "none" }, 0);
+      parallaxTL.to(layerTrees, { yPercent: -12, scale: 1.09, ease: "none" }, 0);
     }
     if (layerBuilding) {
-      parallaxTL.to(layerBuilding, { yPercent: -24, scale: 1.22, ease: "none" }, 0);
+      parallaxTL.to(layerBuilding, { yPercent: -18, scale: 1.13, ease: "none" }, 0);
     }
     if (layerFloralBottom) {
-      parallaxTL.to(layerFloralBottom, { yPercent: 12, scale: 1.14, ease: "none" }, 0);
+      parallaxTL.to(layerFloralBottom, { yPercent: 8, scale: 1.08, ease: "none" }, 0);
     }
 
-    // 2. Ayunan halus 3D pada bunga samping (hanya 1 tween per elemen, tidak bentrok scrub)
+    // 2. Ayunan lembut sepoi-sepoi pada bunga samping (1 tween per elemen)
     if (sideLeft) {
       gsap.to(sideLeft, {
-        rotationZ: 2.5,
-        rotationY: 7,
-        duration: 2.4,
+        rotation: 2,
+        duration: 3.6,
         yoyo: true,
         repeat: -1,
         ease: "sine.inOut",
@@ -449,9 +448,8 @@
     if (sideRight) {
       gsap.to(sideRight, {
         scaleX: -1,
-        rotationZ: -2.5,
-        rotationY: -7,
-        duration: 2.6,
+        rotation: -2,
+        duration: 4.0,
         yoyo: true,
         repeat: -1,
         ease: "sine.inOut",
@@ -459,17 +457,17 @@
       });
     }
 
-    // 3. Interaktif tilt halus hanya di horizontal X (tidak menimpa Y/scale parallax)
-    const quickSkyX = layerSky ? gsap.quickTo(layerSky, "x", { duration: 0.35, ease: "power3.out" }) : null;
-    const quickTreeX = layerTrees ? gsap.quickTo(layerTrees, "x", { duration: 0.3, ease: "power3.out" }) : null;
-    const quickBldX = layerBuilding ? gsap.quickTo(layerBuilding, "x", { duration: 0.25, ease: "power3.out" }) : null;
-    const quickFlwX = layerFloralBottom ? gsap.quickTo(layerFloralBottom, "x", { duration: 0.22, ease: "power3.out" }) : null;
+    // 3. Interaktif parallax horizontal super halus (pointer / giroskop HP)
+    const quickSkyX = layerSky ? gsap.quickTo(layerSky, "x", { duration: 0.9, ease: "power2.out" }) : null;
+    const quickTreeX = layerTrees ? gsap.quickTo(layerTrees, "x", { duration: 0.8, ease: "power2.out" }) : null;
+    const quickBldX = layerBuilding ? gsap.quickTo(layerBuilding, "x", { duration: 0.7, ease: "power2.out" }) : null;
+    const quickFlwX = layerFloralBottom ? gsap.quickTo(layerFloralBottom, "x", { duration: 0.65, ease: "power2.out" }) : null;
 
     const applyDriftX = (nx) => {
-      if (quickSkyX) quickSkyX(nx * -5);
-      if (quickTreeX) quickTreeX(nx * -10);
-      if (quickBldX) quickBldX(nx * -16);
-      if (quickFlwX) quickFlwX(nx * -22);
+      if (quickSkyX) quickSkyX(nx * -4);
+      if (quickTreeX) quickTreeX(nx * -8);
+      if (quickBldX) quickBldX(nx * -12);
+      if (quickFlwX) quickFlwX(nx * -16);
     };
 
     window.addEventListener("pointermove", (e) => {
@@ -479,39 +477,23 @@
 
     window.addEventListener("deviceorientation", (e) => {
       if (typeof e.gamma !== "number") return;
-      const nx = Math.max(-1, Math.min(1, e.gamma / 24));
+      const nx = Math.max(-1, Math.min(1, e.gamma / 28));
       applyDriftX(nx);
     }, { passive: true });
 
-    // 4. Hyper 3D Cinematic Entrance (TANPA Z negatif agar tidak terpotong di belakang latar)
-    gsap.utils.toArray(".reveal-up").forEach((el, idx) => {
-      if (
-        el.classList.contains("event-capsule") ||
-        el.classList.contains("timeline-item") ||
-        el.classList.contains("gallery-item") ||
-        el.classList.contains("arch-photo-card")
-      ) {
-        return;
-      }
+    // 4. Reveal halus & konsisten (tidak miring berlebihan / tidak lambat hilang)
+    gsap.utils.toArray(".reveal-up").forEach((el) => {
+      if (el.classList.contains("gallery-item")) return;
 
       gsap.fromTo(
         el,
-        {
-          y: 36,
-          rotationX: 14,
-          rotationY: idx % 2 === 0 ? -5 : 5,
-          scale: 0.92,
-          opacity: 0,
-          transformPerspective: 1000
-        },
+        { y: 28, scale: 0.97, opacity: 0 },
         {
           y: 0,
-          rotationX: 0,
-          rotationY: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.48,
-          ease: "power4.out",
+          duration: 0.75,
+          ease: "power3.out",
           clearProps: "transform",
           scrollTrigger: {
             trigger: el,
@@ -522,170 +504,98 @@
       );
     });
 
-    // 5. Foto Kubah — Hyper 3D Zoom + Scrub Halus
-    const archCard = document.querySelector(".arch-photo-card");
-    if (archCard) {
-      gsap.fromTo(
-        archCard,
-        { y: 46, rotationX: 16, scale: 0.88, opacity: 0, transformPerspective: 1000 },
-        {
-          y: 0, rotationX: 0, scale: 1, opacity: 1,
-          duration: 0.52, ease: "expo.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: archCard, start: "top 92%", once: true }
-        }
-      );
-      const archImg = archCard.querySelector("img");
-      if (archImg) {
-        gsap.fromTo(
-          archImg,
-          { scale: 1.14, yPercent: -5 },
-          {
-            scale: 1, yPercent: 5, ease: "none",
-            scrollTrigger: { trigger: archCard, start: "top bottom", end: "bottom top", scrub: 0.4 }
-          }
-        );
-      }
-    }
-
-    // 6. Bunga Kutipan — Hyper 3D Fly-In kiri & kanan
+    // 5. Bunga kutipan meluncur pelan dari kiri & kanan (tanpa menutupi teks)
     const quoteCard = document.querySelector(".quote-card-wrap");
     if (quoteCard) {
       gsap.fromTo(
         ".quote-floral-left",
-        { x: -70, rotationY: 28, opacity: 0, transformPerspective: 900 },
+        { x: -34, opacity: 0 },
         {
-          x: 0, rotationY: 0, opacity: 1,
-          duration: 0.5, ease: "expo.out",
+          x: 0, opacity: 0.92, duration: 0.9, ease: "power3.out",
           clearProps: "transform",
           scrollTrigger: { trigger: quoteCard, start: "top 90%", once: true }
         }
       );
       gsap.fromTo(
         ".quote-floral-right",
-        { x: 70, scaleX: -1, rotationY: -28, opacity: 0, transformPerspective: 900 },
+        { x: 34, scaleX: -1, opacity: 0 },
         {
-          x: 0, scaleX: -1, rotationY: 0, opacity: 1,
-          duration: 0.5, ease: "expo.out",
+          x: 0, scaleX: -1, opacity: 0.92, duration: 0.9, ease: "power3.out",
+          clearProps: "transform",
           scrollTrigger: { trigger: quoteCard, start: "top 90%", once: true }
         }
       );
     }
 
-    // 7. Profil Mempelai — Hyper 3D Stagger + Zoom Scrub
+    // 6. Stagger profil mempelai
     const coupleSection = document.getElementById("coupleSection");
     if (coupleSection) {
       gsap.fromTo(
         coupleSection.querySelectorAll(".stagger-item"),
-        { y: 38, rotationX: 14, scale: 0.9, opacity: 0, transformPerspective: 1000 },
+        { y: 26, scale: 0.97, opacity: 0 },
         {
-          y: 0, rotationX: 0, scale: 1, opacity: 1,
-          duration: 0.48, stagger: 0.1, ease: "expo.out",
+          y: 0, scale: 1, opacity: 1,
+          duration: 0.8, stagger: 0.16, ease: "power3.out",
           clearProps: "transform",
-          scrollTrigger: { trigger: coupleSection, start: "top 86%", once: true }
+          scrollTrigger: { trigger: coupleSection, start: "top 84%", once: true }
         }
       );
     }
-    gsap.utils.toArray(".zoom-soft").forEach((img) => {
+
+    // 7. Continuous silky photo parallax (foto kubah, profil, hitung mundur)
+    gsap.utils.toArray(".arch-photo-card img, .zoom-soft").forEach((img) => {
       gsap.fromTo(
         img,
-        { scale: 1.15 },
+        { scale: 1.1, yPercent: -3 },
         {
-          scale: 1, ease: "none",
-          scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: 0.4 }
+          scale: 1, yPercent: 3, ease: "none",
+          scrollTrigger: {
+            trigger: img,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.0
+          }
         }
       );
     });
 
-    // 8. Countdown Full Photo — Depth Scrub
     const cdBg = document.querySelector(".countdown-bg");
     const cdSec = document.getElementById("countdownSection");
     if (cdBg && cdSec) {
       gsap.fromTo(
         cdBg,
-        { scale: 1.18, yPercent: -6 },
+        { scale: 1.12, yPercent: -4 },
         {
-          scale: 1.02, yPercent: 6, ease: "none",
-          scrollTrigger: { trigger: cdSec, start: "top bottom", end: "bottom top", scrub: 0.4 }
+          scale: 1.02, yPercent: 4, ease: "none",
+          scrollTrigger: {
+            trigger: cdSec,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.0
+          }
         }
       );
     }
-    gsap.utils.toArray(".cd-box").forEach((box, idx) => {
-      gsap.fromTo(
-        box,
-        { y: 20, rotationX: 30, opacity: 0, transformPerspective: 800 },
-        {
-          y: 0, rotationX: 0, opacity: 1,
-          duration: 0.38, delay: idx * 0.05, ease: "back.out(1.5)",
-          clearProps: "transform",
-          scrollTrigger: { trigger: cdSec, start: "top 86%", once: true }
-        }
-      );
-    });
 
-    // 9. Kartu Kapsul Akad & Resepsi — Hyper 3D Perspective Swing
-    gsap.utils.toArray(".event-capsule").forEach((cap, idx) => {
-      const fromLeft = idx % 2 === 0;
+    // 8. Galeri 2 kolom — muncul cepat, rapat, & seragam
+    const galleryGrid = document.getElementById("galleryGrid");
+    if (galleryGrid) {
+      const items = galleryGrid.querySelectorAll(".gallery-item");
       gsap.fromTo(
-        cap,
+        items,
+        { y: 22, scale: 0.96, opacity: 0 },
         {
-          x: fromLeft ? -36 : 36,
-          y: 34,
-          rotationY: fromLeft ? 20 : -20,
-          scale: 0.88,
-          opacity: 0,
-          transformPerspective: 1100
-        },
-        {
-          x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1,
-          duration: 0.52, ease: "expo.out",
+          y: 0, scale: 1, opacity: 1,
+          duration: 0.65, stagger: 0.08, ease: "power3.out",
           clearProps: "transform",
-          scrollTrigger: { trigger: cap, start: "top 92%", once: true }
+          scrollTrigger: {
+            trigger: galleryGrid,
+            start: "top 90%",
+            once: true
+          }
         }
       );
-    });
-
-    // 10. Timeline Bertitik Hati — Hyper 3D Slide
-    gsap.utils.toArray(".timeline-item").forEach((item, idx) => {
-      gsap.fromTo(
-        item,
-        {
-          x: idx % 2 === 0 ? 36 : -28,
-          rotationY: idx % 2 === 0 ? -14 : 12,
-          scale: 0.92,
-          opacity: 0,
-          transformPerspective: 1000
-        },
-        {
-          x: 0, rotationY: 0, scale: 1, opacity: 1,
-          duration: 0.45, ease: "power4.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: item, start: "top 92%", once: true }
-        }
-      );
-    });
-
-    // 11. Galeri 2 Kolom — Hyper 3D Flip Pop
-    gsap.utils.toArray(".gallery-item").forEach((item, idx) => {
-      const isLeft = idx % 2 === 0;
-      gsap.fromTo(
-        item,
-        {
-          x: isLeft ? -22 : 22,
-          y: 26,
-          rotationY: isLeft ? 16 : -16,
-          scale: 0.86,
-          opacity: 0,
-          transformPerspective: 950
-        },
-        {
-          x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1,
-          duration: 0.42, delay: (idx % 2) * 0.05, ease: "expo.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: item, start: "top 94%", once: true }
-        }
-      );
-    });
+    }
 
     ScrollTrigger.refresh();
   }

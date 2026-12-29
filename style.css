@@ -469,9 +469,9 @@ img {
   justify-content: center;
   padding: 44px 30px;
   border-radius: 36px;
-  background: rgba(245, 244, 244, 0.72);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: radial-gradient(ellipse at center, rgba(245, 244, 244, 0.92) 0%, rgba(245, 244, 244, 0.78) 62%, rgba(245, 244, 244, 0.0) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transform-origin: center center;
 }
 
@@ -1457,23 +1457,158 @@ img {
 }
 
 /* =====================================
-   HYPER CINEMATIC 3D (AMAN & STABIL DI MOBILE)
+   LIVE FIXES & SMOOTH CINEMATIC PARALLAX
    ===================================== */
-.scene-backdrop {
-  perspective: 1100px;
+
+/* 1. Hero: "The Wedding Of" pas di dalam bingkai garis ganda */
+.hero-panel .eyebrow-script {
+  font-size: clamp(1.6rem, 6.2vw, 2.02rem);
+  line-height: 1.2;
+  padding: 0 12px;
 }
 
-.invitation-content {
-  perspective: 1100px;
-  perspective-origin: 50% 40%;
+.hero-panel {
+  border-radius: 50% / 38%;
+  padding: 48px 34px;
 }
 
+/* 2. Kartu lebih solid agar garis ilustrasi belakang tidak menembus teks */
+.card-rounded {
+  background: rgba(255, 255, 255, 0.97);
+}
+
+/* 3. Transisi halus antar-section tanpa garis tipis / potongan mendadak */
+.quote-band {
+  margin-top: -2px;
+  background: linear-gradient(
+    180deg,
+    rgba(107, 132, 168, 0) 0%,
+    rgba(107, 132, 168, 0.88) 70px,
+    rgba(107, 132, 168, 0.84) 100%
+  );
+  padding-top: 72px;
+  padding-bottom: 58px;
+}
+
+.couple-section {
+  margin-top: -2px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+  background: rgba(107, 132, 168, 0.84);
+}
+
+.countdown-section {
+  margin-top: -2px;
+}
+
+/* 4. Bunga kutipan tidak pernah menumpuk di atas teks */
+.quote-card-wrap {
+  position: relative;
+  padding: 0 18px 20px;
+}
+
+.quote-card {
+  position: relative;
+  z-index: 2;
+  padding: 32px 26px 42px;
+}
+
+.quote-text {
+  position: relative;
+  z-index: 3;
+  color: var(--navy);
+}
+
+.quote-floral {
+  position: absolute;
+  bottom: -14px;
+  width: 74px;
+  height: auto;
+  z-index: 1;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.quote-floral-left {
+  left: -12px;
+}
+
+.quote-floral-right {
+  right: -12px;
+  transform: scaleX(-1);
+}
+
+/* 5. Kontras tinggi pada "Save The Date" */
+.countdown-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 38, 90, 0.14) 0%,
+    rgba(16, 38, 90, 0.42) 48%,
+    rgba(16, 38, 90, 0.88) 100%
+  );
+}
+
+.light-title {
+  color: #FFFFFF;
+  text-shadow: 0 3px 18px rgba(16, 38, 90, 0.78), 0 1px 4px rgba(16, 38, 90, 0.9);
+}
+
+/* 6. Transisi halus masuk ke bagian acara & ruang ekstra di bawah tombol Maps */
+.events-section {
+  margin-top: -2px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 38, 90, 0.9) 0%,
+    rgba(107, 132, 168, 0.88) 100%
+  );
+  padding: 56px 12px 64px;
+}
+
+.event-capsule {
+  padding: 84px 58px 104px;
+}
+
+/* 7. Judul bagian di atas latar ramai (Love Story, Our Film, Our Moments) */
+.timeline-section,
+.video-section,
+.gallery-section {
+  text-align: center;
+}
+
+.light-title-shadow {
+  display: inline-block;
+  margin: 0 auto 22px;
+  padding: 8px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(16, 38, 90, 0.12);
+  box-shadow: 0 8px 22px rgba(16, 38, 90, 0.14);
+  color: var(--navy);
+  text-shadow: none;
+}
+
+/* 8. Kontras teks penutup */
+.closing-thanks {
+  color: #4d678f;
+}
+
+/* 9. Tombol musik sedikit lebih ramping agar tidak menutupi sudut form RSVP */
+.music-btn {
+  right: max(14px, calc(50% - 215px + 14px));
+  bottom: 16px;
+  width: 42px;
+  height: 42px;
+}
+
+/* 10. GPU Acceleration bersih untuk Smooth Motion Parallax */
 .layer-img,
 .side-floral,
 .bird,
 .reveal-up,
+.arch-photo-card img,
+.countdown-bg,
+.person-photo-wrap img,
 .event-capsule,
-.arch-photo-card,
 .timeline-item,
 .gallery-item {
   backface-visibility: hidden;
@@ -1481,25 +1616,15 @@ img {
   will-change: transform, opacity;
 }
 
-.arch-photo-card img,
-.countdown-bg,
-.person-photo-wrap img {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .scene-backdrop,
-  .invitation-content {
-    perspective: none;
-  }
   .layer-img,
   .side-floral,
   .bird,
   .reveal-up,
+  .arch-photo-card img,
+  .countdown-bg,
+  .person-photo-wrap img,
   .event-capsule,
-  .arch-photo-card,
   .timeline-item,
   .gallery-item {
     will-change: auto;
